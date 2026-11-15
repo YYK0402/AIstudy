@@ -202,7 +202,7 @@
 
 /* ===== 侧边栏 ===== */
 .sidebar {
-  width: 228px;
+  width: 240px;
   flex-shrink: 0;
   background: var(--as-sidebar-bg);
   border-right: 1px solid var(--as-border-soft);
@@ -1333,9 +1333,6 @@
 @media (max-width: 900px) {
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .two-col, .study-layout { grid-template-columns: 1fr; }
-  .sidebar { width: 72px; }
-  .sidebar .brand-name, .sidebar .brand-sub, .sidebar .course-switch, .sidebar .nav-section, .sidebar .nav-item span.lbl, .sidebar .nav-item .badge { display: none; }
-  .sidebar .nav-item { justify-content: center; }
 }
 
 /* ===== 设置页 Tab + 提示词模板 ===== */
@@ -2049,11 +2046,12 @@
 .sidebar.narrow .course-select .chev { display: none; }
 .sidebar.narrow .brand { justify-content: center; }
 .sidebar.narrow .nav-item { justify-content: center; }
-.sidebar.narrow .badge { top: 4px; right: 8px; transform: scale(0.8); }
+.sidebar.narrow .badge { transform: scale(0.8); }
 .sidebar.narrow .course-select { justify-content: center; padding: 6px 0; }
+.sidebar.narrow .course-switch label { display: none; }
 /* 基础规则带 right: 0，与左偏移叠加会算出负宽度（内容塌陷为 0），须置 auto；
-   仅收起态向右弹出，宽度假借桌面态（侧栏 228 - 内边距 24 = 204px） */
-.sidebar.narrow:not(.expanded) .course-dropdown { left: calc(100% + 6px); right: auto; top: 0; width: 204px; }
+   仅收起态向右弹出，宽度对齐桌面态（侧栏 240 - 内边距 24 = 216px） */
+.sidebar.narrow:not(.expanded) .course-dropdown { left: calc(100% + 6px); right: auto; top: 0; width: 216px; }
 .sidebar.narrow .sidebar-foot { justify-content: center; }
 .brand-expand {
   display: none;
@@ -2072,6 +2070,7 @@
 .sidebar.narrow.expanded .lbl { display: inline; }
 .sidebar.narrow.expanded .nav-section { display: block; }
 .sidebar.narrow.expanded .brand-text { display: block; }
+.sidebar.narrow.expanded .course-switch label { display: block; }
 .sidebar.narrow.expanded .course-select .name { display: inline; }
 .sidebar.narrow.expanded .course-select .chev { display: inline; }
 .sidebar.narrow.expanded .brand { flex-direction: row; justify-content: flex-start; }
