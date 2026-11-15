@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <div class="page-title"><h1>课程内容</h1><div class="desc">章节 · 单元 · 知识点 · 关联资料</div></div>
+    <div class="page-title">
+      <h1>课程内容</h1><div class="desc">章节 · 单元 · 知识点 · 关联资料</div>
+      <button v-if="!archived" class="btn primary sm" :disabled="!currentCourseId()" @click="addTopChapter">＋ 添加章节</button>
+    </div>
 
     <div v-if="archived" class="archived-banner" style="margin-bottom:14px">
       <span>课程已归档 · 内容只读，如需修改请先在「课程主页」取消归档</span>
@@ -12,21 +15,24 @@
       :message="error"
       @retry="load"
     />
-    <div v-else class="two-col">
+    <div v-else class="two-col toc-col">
       <!-- 目录结构 -->
       <div class="card">
         <h3>目录结构
           <template v-if="!archived">
-            <button class="btn sm ghost" :disabled="!currentCourseId()" @click="reidentifyChapters">
-              <AppIcon name="refresh" :size="14" /> 重新识别目录
-            </button>
             <button v-if="!batchMode" class="btn sm ghost" title="批量删除章节" :disabled="!currentCourseId() || chapters.length === 0" @click="enterBatchMode"><AppIcon name="check-square" :size="13" /><span>批量删除</span></button>
             <button v-else class="btn sm ghost" @click="exitBatchMode">取消</button>
           </template>
-          <button v-if="!docsEnabled()" class="btn sm ghost" title="导出知识点树 Markdown（含掌握度/错题数选项）" :disabled="!currentCourseId()" @click="kpTreeExportOpen = true">导出知识点树</button>
-          <button v-if="!archived && !docsEnabled()" class="btn sm ghost" title="导入导出过的知识点树 Markdown（编辑后更新课程）" :disabled="!currentCourseId()" @click="kpTreeImportOpen = true">导入知识点树</button>
-          <button v-if="siyuanKpSyncVisible" class="btn sm ghost" title="读取在思源章文档中编辑的知识点（预览确认后更新）" @click="siyuanKpSyncOpen = true"><AppIcon name="refresh" :size="14" /> 从思源同步</button>
-          <button v-if="!archived" class="btn primary sm" :disabled="!currentCourseId()" @click="addTopChapter" style="margin-left:auto">＋ 添加章节</button>
+          <div class="row-more">
+            <button class="btn sm ghost row-more-btn" title="更多操作" @click="tocMenuOpen = !tocMenuOpen">⋯</button>
+            <div v-if="tocMenuOpen" class="row-menu">
+              <button v-if="!archived" @click="reidentifyChapters(); tocMenuOpen = false">重新识别目录</button>
+              <button v-if="!docsEnabled()" @click="kpTreeExportOpen = true; tocMenuOpen = false">导出知识点树</button>
+              <button v-if="!archived && !docsEnabled()" @click="kpTreeImportOpen = true; tocMenuOpen = false">导入知识点树</button>
+              <button v-if="siyuanKpSyncVisible" @click="siyuanKpSyncOpen = true; tocMenuOpen = false">从思源同步</button>
+            </div>
+          </div>
+          <button v-if="isMobile" class="btn sm ghost toc-collapse" @click="tocCollapsed = !tocCollapsed">{{ tocCollapsed ? "展开目录" : "收起目录" }}</button>
         </h3>
         <div v-if="!currentCourseId()" class="empty-state" style="padding:24px 0">
           <span class="ico"><AppIcon name="folder" :size="28" /></span> 请先选择课程
@@ -34,7 +40,7 @@
         <div v-else-if="chapters.length === 0" class="empty-state" style="padding:24px 0">
           <AppIcon name="folder" :size="28" /> 暂无章节，点击「添加章节」搭建目录
         </div>
-        <div v-else class="tree">
+        <div v-else v-show="!tocCollapsed" class="tree">
           <ChapterTreeRow
             v-for="n in chapterTree"
             :key="n.chapter.id"
@@ -346,11 +352,13 @@ import KpTreeExportModal from "../components/KpTreeExportModal.vue";
 import KpTreeImportModal from "../components/KpTreeImportModal.vue";
 import SiyuanKpSyncModal from "../components/SiyuanKpSyncModal.vue";
 import { useConfirm } from "../composables/useConfirm";
+import { useIsMobile } from "../composables/useIsMobile";
 import { getBridge } from "@/bridge";
 
 const courseStore = useCourseStore();
 const modalStore = useModalStore();
 const { confirm } = useConfirm();
+const { isMobile } = useIsMobile();
 const notifyStore = useNotifyStore();
 
 // 资料后台任务状态（AI 梳理 / 知识点抽取，进度见右上铃铛）
@@ -402,6 +410,10 @@ const expandedChapters = ref<Set<number>>(new Set());
 const selectedChapterId = ref<number | null>(null);
 /** 章/节行「⋯」菜单：同一时间只开一个 */
 const rowMenuId = ref<number | null>(null);
+/** 目录卡「⋯」更多菜单（重新识别/导出/导入/思源同步）开关 */
+const tocMenuOpen = ref(false);
+/** 移动端目录树折叠（窄屏 h3 内「收起/展开目录」切换） */
+const tocCollapsed = ref(false);
 
 function toggleRowMenu(id: number) {
   rowMenuId.value = rowMenuId.value === id ? null : id;
