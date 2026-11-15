@@ -2040,6 +2040,43 @@
   color: var(--as-accent);
 }
 
+/* ===== 窄屏侧栏（768–1099px 纯图标栏）===== */
+.sidebar.narrow { width: 56px; }
+.sidebar.narrow .lbl,
+.sidebar.narrow .nav-section,
+.sidebar.narrow .brand-text,
+.sidebar.narrow .course-select .name,
+.sidebar.narrow .course-select .chev { display: none; }
+.sidebar.narrow .brand { justify-content: center; }
+.sidebar.narrow .nav-item { justify-content: center; }
+.sidebar.narrow .badge { top: 4px; right: 8px; transform: scale(0.8); }
+.sidebar.narrow .course-select { justify-content: center; padding: 6px 0; }
+/* 基础规则带 right: 0，与左偏移叠加会算出负宽度（内容塌陷为 0），须置 auto；
+   仅收起态向右弹出，宽度假借桌面态（侧栏 228 - 内边距 24 = 204px） */
+.sidebar.narrow:not(.expanded) .course-dropdown { left: calc(100% + 6px); right: auto; top: 0; width: 204px; }
+.sidebar.narrow .sidebar-foot { justify-content: center; }
+.brand-expand {
+  display: none;
+  width: 24px; height: 24px;
+  border: 1px solid var(--as-border);
+  border-radius: var(--as-radius-sm);
+  background: var(--as-bg-elev);
+  color: var(--as-text-dim);
+  cursor: pointer;
+  font-size: 14px; line-height: 1;
+}
+.brand-expand:hover { border-color: var(--as-accent-line); color: var(--as-accent); }
+.sidebar.narrow .brand { flex-direction: column; align-items: center; gap: 8px; }
+.sidebar.narrow .brand-expand { display: grid; place-items: center; }
+.sidebar.narrow.expanded { width: 240px; }
+.sidebar.narrow.expanded .lbl { display: inline; }
+.sidebar.narrow.expanded .nav-section { display: block; }
+.sidebar.narrow.expanded .brand-text { display: block; }
+.sidebar.narrow.expanded .course-select .name { display: inline; }
+.sidebar.narrow.expanded .course-select .chev { display: inline; }
+.sidebar.narrow.expanded .brand { flex-direction: row; justify-content: flex-start; }
+.sidebar.narrow.expanded .nav-item { justify-content: flex-start; }
+
 /* ===== 移动端：底部 TabBar（in-flow，不用 fixed，键盘弹起自动让位）===== */
 .tabbar {
   display: flex;

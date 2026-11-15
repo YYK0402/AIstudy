@@ -1,13 +1,16 @@
 <template>
-  <aside class="sidebar">
+  <aside class="sidebar" :class="{ narrow: isNarrow, expanded: isNarrow && narrowExpanded }">
     <div class="brand">
       <div class="brand-mark">
         <img :src="logoUrl" alt="" aria-hidden="true" />
       </div>
-      <div>
+      <div class="brand-text">
         <div class="brand-name">研习</div>
         <div class="brand-sub">AI 智能学习</div>
       </div>
+      <button v-if="isNarrow" type="button" class="brand-expand" :title="narrowExpanded ? '收起侧栏' : '展开侧栏'" @click="toggleNarrowExpand">
+        {{ narrowExpanded ? "‹" : "›" }}
+      </button>
     </div>
 
     <div class="course-switch" ref="switchRef">
@@ -41,6 +44,7 @@
           :to="item.to"
           class="nav-item"
           active-class="active"
+          :title="item.label"
         >
           <svg
             viewBox="0 0 24 24"
@@ -93,6 +97,7 @@ import { useCourseStore } from "../stores/course";
 import { useModalStore } from "../stores/modal";
 import { queryCourses, queryWrongQuestions, queryDueFlashcardCount } from "../api";
 import { useDataSavedRefresh } from "../composables/useDataSaved";
+import { useIsNarrow } from "../composables/useIsNarrow";
 import { emojiOf } from "../utils";
 import { navIcons } from "./navIcons";
 // 品牌 logo 与插件图标同源（packages/siyuan/icon.png / 飞牛 ICON），改图标时三处同步
@@ -105,6 +110,15 @@ const router = useRouter();
 
 const dropdownOpen = ref(false);
 const switchRef = ref<HTMLElement | null>(null);
+
+// 窄屏（768–1099px）侧栏变纯图标栏，可手动展开为完整宽度（localStorage 持久化）
+const { isNarrow } = useIsNarrow();
+const NARROW_EXPAND_KEY = "aiStudy.sidebarNarrowExpanded";
+const narrowExpanded = ref(localStorage.getItem(NARROW_EXPAND_KEY) === "1");
+function toggleNarrowExpand() {
+  narrowExpanded.value = !narrowExpanded.value;
+  localStorage.setItem(NARROW_EXPAND_KEY, narrowExpanded.value ? "1" : "0");
+}
 
 // 当前课程错题数（0 时不显示角标）
 const wrongCount = ref(0);
