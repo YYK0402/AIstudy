@@ -1,17 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
-import { effectiveTheme, themeForHour, useThemeStore } from "../theme";
-
-describe("themeForHour", () => {
-  it("06:00–18:00 为亮", () => {
-    for (const h of [6, 8, 12, 17]) expect(themeForHour(h)).toBe("light");
-  });
-
-  it("其余为暗", () => {
-    for (const h of [0, 3, 5, 18, 21, 23]) expect(themeForHour(h)).toBe("dark");
-  });
-});
+import { effectiveTheme, useThemeStore } from "../theme";
 
 describe("useThemeStore", () => {
   beforeEach(() => {
@@ -77,10 +67,10 @@ describe("useThemeStore", () => {
 });
 
 describe("effectiveTheme", () => {
-  it("auto 按小时判定，手动模式恒等于 mode", () => {
-    expect(effectiveTheme("auto", 12)).toBe("light");
-    expect(effectiveTheme("auto", 3)).toBe("dark");
-    expect(effectiveTheme("light", 3)).toBe("light");
-    expect(effectiveTheme("dark", 12)).toBe("dark");
+  it("auto 跟随系统，手动模式恒等于 mode", () => {
+    expect(effectiveTheme("auto", true)).toBe("dark");
+    expect(effectiveTheme("auto", false)).toBe("light");
+    expect(effectiveTheme("light", true)).toBe("light");
+    expect(effectiveTheme("dark", false)).toBe("dark");
   });
 });

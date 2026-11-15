@@ -277,20 +277,21 @@ function onModalOpen() {
 // 顶栏统计按当前课程刷新（global 脏集兜底全量）
 useDataSavedRefresh(loadStats);
 
-// 自动主题：每分钟重估一次，页签开着跨昼夜边界时自动切换明暗
-let themeTimer: number | undefined;
+// 自动主题：监听系统深浅色变化，页签开着切换系统主题时自动跟随
+const systemDarkMq = window.matchMedia("(prefers-color-scheme: dark)");
+const onSystemThemeChange = () => {
+  if (theme.mode === "auto") theme.apply();
+};
 onMounted(() => {
   loadStats();
   window.addEventListener(MODAL_OPEN_EVENT, onModalOpen);
   document.addEventListener("click", onDocClick);
-  themeTimer = window.setInterval(() => {
-    if (theme.mode === "auto") theme.apply();
-  }, 60_000);
+  systemDarkMq.addEventListener("change", onSystemThemeChange);
 });
 onBeforeUnmount(() => {
   window.removeEventListener(MODAL_OPEN_EVENT, onModalOpen);
   document.removeEventListener("click", onDocClick);
-  window.clearInterval(themeTimer);
+  systemDarkMq.removeEventListener("change", onSystemThemeChange);
 });
 watch(() => courseStore.currentCourseId, onCourseChange);
 </script>
