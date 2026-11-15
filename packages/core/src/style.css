@@ -51,7 +51,7 @@
   --as-gap-lg: 16px;
   --as-gap-xl: 20px;
   --as-gap-2xl: 24px;
-  /* 层级约定：0 背景光晕 / 1 根 / 30 行菜单 / 50 章节树面板 / 60 保存浮标 / 100 课程下拉 / 300 通知面板 / 400 弹窗 */
+  /* 层级约定：1 根 / 30 行菜单 / 50 章节树面板 / 60 保存浮标 / 100 课程下拉 / 200 顶栏 / 250-251 移动端弹层 / 300 通知面板 / 400 弹窗 */
   --as-on-accent: #0b0b0e;
   --as-sidebar-bg: #0e0e11;
   --as-topbar-bg: rgba(11, 11, 14, 0.7);
@@ -292,7 +292,8 @@
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
 /* 半透明玻璃顶栏（rgba 底 + blur）。backdrop-filter 会创建独立层叠上下文，
    故须同时给 z-index：压在内容区所有浮层（行菜单 30 / 树面板 50 / 浮标 60 / 课程下拉 100）之上、弹窗 400 之下，
-   否则铃铛面板（300）被困在顶栏上下文里，被 content 盖住（按钮点不到） */
+   否则铃铛面板（300）被困在顶栏上下文里，被 content 盖住（按钮点不到）。
+   移动端「更多」弹层 250/251 高于顶栏（TabBar 在顶栏 DOM 之外，须整体压暗含顶栏的区域） */
 .topbar {
   height: 48px;
   position: relative;
@@ -337,6 +338,9 @@
 .page-title .desc { color: var(--as-text-dim); font-size: 13px; padding-bottom: 4px; }
 /* 页头主操作按钮（如「＋ 添加章节」）推到行尾，标题/描述保持原有 flex-end 对齐 */
 .page-title .btn { margin-left: auto; }
+/* 原型页标题 spec §3.2，仅课程内容页（共享 .page-title 28px/13px 被 10+ 视图使用，不动） */
+.course-page-title h1 { font-size: var(--as-fs-title); }
+.course-page-title .desc { font-size: var(--as-fs-sm); }
 
 /* 通用卡片 */
 .card {
@@ -415,7 +419,7 @@
 .hero .greet small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--as-text-faint); }
 .hero-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* 统计 chip：限定在 .hero-chips 内，避免污染全局 .chip（筛选 chip，多视图共用） */
-.hero-chips .chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 12px; border: 1px solid var(--as-border); border-radius: 999px; background: var(--as-bg-elev); font-size: 12px; color: var(--as-text-dim); }
+.hero-chips .chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 12px; border: 1px solid var(--as-border); border-radius: 999px; background: var(--as-bg-elev); font-size: 12px; color: var(--as-text-dim); cursor: default; }
 .hero-chips .chip b { font-size: 15px; font-weight: 600; color: var(--as-text); font-variant-numeric: tabular-nums; }
 .mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; padding: 0 4px; }
 .mini-bars .mb { width: 5px; border-radius: 2px; background: var(--as-accent); opacity: 0.85; }
@@ -423,7 +427,6 @@
 /* .hero-actions / .streak 仍被 CourseHomeView（移动端课程首页 hero）使用 */
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .hero .streak { text-align: right; }
-.hero .streak + .streak { border-left: 1px solid var(--as-border); padding-left: 22px; }
 .hero .streak .num { font-family: var(--as-font-display); font-size: 34px; color: var(--as-accent-strong); line-height: 1; }
 .hero .streak .lbl { font-size: 11.5px; color: var(--as-text-faint); letter-spacing: .1em; margin-top: 4px; }
 
@@ -2129,14 +2132,14 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
-  z-index: 60;
+  z-index: 250;
 }
 .more-sheet {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 61;
+  z-index: 251;
   background: var(--as-bg-elev);
   border-radius: 16px 16px 0 0;
   border-top: 1px solid var(--as-border);

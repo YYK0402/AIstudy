@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <div class="page-title">
+    <div class="page-title course-page-title">
       <h1>课程内容</h1><div class="desc">章节 · 单元 · 知识点 · 关联资料</div>
       <button v-if="!archived" class="btn primary sm" :disabled="!currentCourseId()" @click="addTopChapter">＋ 添加章节</button>
     </div>
@@ -414,6 +414,10 @@ const rowMenuId = ref<number | null>(null);
 const tocMenuOpen = ref(false);
 /** 移动端目录树折叠（窄屏 h3 内「收起/展开目录」切换） */
 const tocCollapsed = ref(false);
+// 拉宽视口离开移动端时重置折叠：否则「展开目录」钮随 isMobile 消失，目录树保持隐藏直到刷新
+watch(isMobile, (m) => {
+  if (!m) tocCollapsed.value = false;
+});
 
 function toggleRowMenu(id: number) {
   rowMenuId.value = rowMenuId.value === id ? null : id;
