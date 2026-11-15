@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
 - [ ] **Step 5: 测试绿 + 全量**
 
 Run: `npx vitest run packages/core/src/stores/__tests__/theme.test.ts && npx vitest run`
-Expected: 主题测试全过；全量 ≥1009 通过（只增不减，本任务测试数不变：-2 旧 effectiveTheme 用例 +2 新用例，themeForHour 2 用例删除 → 总数 -2，属预期，记录实际值）
+Expected: 主题测试全过（8 用例：useThemeStore 5 + effectiveTheme 1 + 恢复模式 2 合并计算以实际为准）；全量 = 1007（1009 基线 − 2 个 themeForHour 用例删除，effectiveTheme 1→1 不变），记录实际值
 
 - [ ] **Step 6: 类型检查 + 提交**
 
@@ -754,7 +754,7 @@ git commit -m "feat: 课程内容重样式（页头主操作 + 目录卡更多�
 npx vue-tsc --noEmit -p packages/siyuan/tsconfig.json && npx vue-tsc --noEmit -p packages/core/tsconfig.json && npx vitest run
 npm run build:web && npm run build:plugin && rsync -a --delete dist/ ~/SiYuan/data/plugins/AIstudy/ && curl -s -o /dev/null -w "%{http_code}" -X POST -H "Content-Type: application/json" -d '{"frontend":"desktop","params":["AIstudy"]}' http://127.0.0.1:6806/api/plugin/reloadPlugin
 ```
-Expected: 类型检查过、测试全绿（记录实际数，≥ 1009 + 4 新用例 − 2 旧主题用例）、reload 200。
+Expected: 类型检查过、测试全绿（记录实际数，= 1009 基线：Task 1 −2 旧主题用例、Task 2 +2 useIsNarrow 用例，净变化 0）、reload 200。
 
 - [ ] **Step 2: ego 冒烟 + 截图矩阵**
 
