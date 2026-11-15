@@ -3,42 +3,46 @@
   -webkit-user-select: text;
   /* 弹窗 teleport 到 app 根（.content 容器之外），以 app 根为容器才能覆盖弹窗内窄屏规则 */
   container-type: inline-size;
-  --as-bg: #0c100d;
-  --as-bg-elev: #161e17;
-  --as-bg-elev2: #1f2820;
-  --as-bg-hover: #26312a;
-  --as-border: #2e3a30;
-  --as-border-soft: #232c24;
-  --as-text: #e9e4d4;
-  --as-text-dim: #9aa49a;
-  --as-text-faint: #8a948b;
-  --as-accent: #e3b95e;
-  --as-accent-strong: #f0cd7d;
-  --as-accent-soft: rgba(227, 185, 94, 0.12);
-  --as-accent-line: rgba(227, 185, 94, 0.35);
-  --as-green: #7fc08c;
-  --as-green-soft: rgba(127, 192, 140, 0.13);
-  --as-blue: #7fb0c9;
-  --as-blue-soft: rgba(127, 176, 201, 0.13);
-  --as-red: #cf6f5e;
-  --as-yellow: #d6c062;
-  --as-teal: #62b8ac;
-  --as-purple: #a78bfa;
-  --as-purple-soft: rgba(167, 139, 250, 0.14);
-  --as-purple-line: rgba(167, 139, 250, 0.42);
-  --as-red-soft: rgba(207, 111, 94, 0.13);
-  --as-font-display: "Fraunces", "Songti SC", "STSong", "Source Han Serif SC", serif;
-  --as-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --as-font-mono: "IBM Plex Mono", "SF Mono", "SFMono-Regular", "JetBrains Mono", monospace;
-  --as-radius: 10px;
-  --as-radius-sm: 7px;
-  /* 字号 scale（正文 4 档 + 标题 3 档） */
-  --as-fs-xs: 10.5px;
-  --as-fs-sm: 11.5px;
+  --as-bg: #0b0b0e;
+  --as-bg-elev: #141417;
+  --as-bg-elev2: #1c1c21;
+  --as-bg-hover: #232329;
+  --as-border: #2a2a31;
+  --as-border-soft: #1f1f24;
+  --as-text: #f4f4f5;
+  --as-text-dim: #a1a1aa;
+  --as-text-faint: #5b5b63;
+  --as-accent: #818cf8;
+  --as-accent-strong: #a5b4fc;
+  --as-accent-soft: rgba(129, 140, 248, 0.14);
+  --as-accent-line: rgba(129, 140, 248, 0.4);
+  --as-green: #4ade80;
+  --as-green-soft: rgba(74, 222, 128, 0.13);
+  --as-green-line: rgba(74, 222, 128, 0.4);
+  --as-blue: #60a5fa;
+  --as-blue-soft: rgba(96, 165, 250, 0.13);
+  --as-blue-line: rgba(96, 165, 250, 0.4);
+  --as-red: #f87171;
+  --as-red-soft: rgba(248, 113, 113, 0.13);
+  --as-red-line: rgba(248, 113, 113, 0.4);
+  --as-yellow: #fbbf24;
+  --as-teal: #2dd4bf;
+  --as-purple: #c4b5fd;
+  --as-purple-soft: rgba(196, 181, 253, 0.14);
+  --as-purple-line: rgba(196, 181, 253, 0.42);
+  --as-font-display: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --as-font-body: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --as-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", monospace;
+  --as-radius: 8px;
+  --as-radius-sm: 6px;
+  --as-radius-lg: 12px;
+  /* 字号 scale（正文 13px） */
+  --as-fs-xs: 11px;
+  --as-fs-sm: 12px;
   --as-fs-md: 13px;
   --as-fs-lg: 14px;
   --as-fs-title: 20px;
-  --as-fs-h: 28px;
+  --as-fs-h: 24px;
   /* 间距 scale */
   --as-gap-xs: 4px;
   --as-gap-sm: 8px;
@@ -47,50 +51,47 @@
   --as-gap-xl: 20px;
   --as-gap-2xl: 24px;
   /* 层级约定：0 背景光晕 / 1 根 / 30 行菜单 / 50 章节树面板 / 60 保存浮标 / 100 课程下拉 / 300 通知面板 / 400 弹窗 */
-  --as-on-accent: #241b07;
-  --as-sidebar-bg: linear-gradient(180deg, #10150f 0%, #0d120e 100%);
-  --as-topbar-bg: rgba(13, 17, 14, 0.7);
-  --as-blue-line: rgba(127, 176, 201, 0.4);
-  --as-green-line: rgba(127, 192, 140, 0.4);
-  --as-red-line: rgba(207, 111, 94, 0.4);
-  --as-badge: #c2503f;
-  --as-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+  --as-on-accent: #0b0b0e;
+  --as-sidebar-bg: #0e0e11;
+  --as-topbar-bg: rgba(11, 11, 14, 0.7);
+  --as-badge: #dc2626;
+  --as-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 /* 浅色主题（暖纸） */
 .ai-study-app[data-theme="light"] {
-  --as-bg: #f3f0e6;
-  --as-bg-elev: #fbf9f2;
-  --as-bg-elev2: #e7e1d1;
-  --as-bg-hover: #ded7c6;
-  --as-border: #c8bfa9;
-  --as-border-soft: #e0dacb;
-  --as-text: #2b2b24;
-  --as-text-dim: #57534a;
-  --as-text-faint: #5d574b;
-  --as-accent: #8a6418;
-  --as-accent-strong: #6f4f10;
-  --as-accent-soft: rgba(138, 100, 24, 0.10);
-  --as-accent-line: rgba(138, 100, 24, 0.42);
-  --as-green: #3f7d52;
-  --as-green-soft: rgba(63, 125, 82, 0.12);
-  --as-blue: #3d6f8f;
-  --as-blue-soft: rgba(61, 111, 143, 0.12);
-  --as-red: #b05348;
-  --as-yellow: #7d6a14;
-  --as-teal: #2e7a6d;
-  --as-purple: #6b4f9e;
-  --as-purple-soft: rgba(107, 79, 158, 0.12);
-  --as-purple-line: rgba(107, 79, 158, 0.42);
-  --as-red-soft: rgba(176, 83, 72, 0.11);
+  --as-bg: #fafafa;
+  --as-bg-elev: #ffffff;
+  --as-bg-elev2: #f4f4f5;
+  --as-bg-hover: #ececee;
+  --as-border: #e4e4e7;
+  --as-border-soft: #efefef;
+  --as-text: #18181b;
+  --as-text-dim: #52525b;
+  --as-text-faint: #a1a1aa;
+  --as-accent: #4f46e5;
+  --as-accent-strong: #4338ca;
+  --as-accent-soft: rgba(79, 70, 229, 0.08);
+  --as-accent-line: rgba(79, 70, 229, 0.32);
+  --as-green: #16a34a;
+  --as-green-soft: rgba(22, 163, 74, 0.1);
+  --as-green-line: rgba(22, 163, 74, 0.35);
+  --as-blue: #2563eb;
+  --as-blue-soft: rgba(37, 99, 235, 0.1);
+  --as-blue-line: rgba(37, 99, 235, 0.35);
+  --as-red: #dc2626;
+  --as-red-soft: rgba(220, 38, 38, 0.1);
+  --as-red-line: rgba(220, 38, 38, 0.35);
+  --as-yellow: #d97706;
+  --as-teal: #0d9488;
+  --as-purple: #7c3aed;
+  --as-purple-soft: rgba(124, 58, 237, 0.1);
+  --as-purple-line: rgba(124, 58, 237, 0.35);
   --as-on-accent: #ffffff;
-  --as-sidebar-bg: linear-gradient(180deg, #fbf9f2 0%, #f3f0e6 100%);
-  --as-topbar-bg: rgba(243, 240, 230, 0.75);
-  --as-blue-line: rgba(61, 111, 143, 0.42);
-  --as-green-line: rgba(63, 125, 82, 0.42);
-  --as-red-line: rgba(176, 83, 72, 0.42);
-  --as-badge: #a03d31;
-  --as-shadow: 0 1px 2px rgba(60, 45, 20, 0.08), 0 10px 28px rgba(60, 45, 20, 0.10);
+  --as-sidebar-bg: #f7f7f8;
+  --as-topbar-bg: rgba(250, 250, 250, 0.7);
+  --as-badge: #dc2626;
+  --as-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   color-scheme: light;
 }
 /* 主题切换按钮 */
@@ -193,17 +194,6 @@
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   transition: background-color .25s ease, color .25s ease;
-}
-/* 背景氛围：细腻的颗粒 + 顶部光晕 */
-.ai-study-app::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(1200px 600px at 70% -10%, rgba(227, 185, 94, 0.06), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(127, 192, 140, 0.05), transparent 60%);
-  z-index: 0;
 }
 .ai-study-app { display: flex; height: 100vh; position: relative; z-index: 1; }
 /* 移动端全屏 Dialog 场景：宿主 header 占高，app 改随 Dialog 内容区（100vh 会溢出 TabBar 被裁） */
