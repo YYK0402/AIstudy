@@ -26,9 +26,9 @@
           <div class="row-more">
             <button class="btn sm ghost row-more-btn" title="更多操作" @click="tocMenuOpen = !tocMenuOpen">⋯</button>
             <div v-if="tocMenuOpen" class="row-menu">
-              <button v-if="!archived" @click="reidentifyChapters(); tocMenuOpen = false">重新识别目录</button>
-              <button v-if="!docsEnabled()" @click="kpTreeExportOpen = true; tocMenuOpen = false">导出知识点树</button>
-              <button v-if="!archived && !docsEnabled()" @click="kpTreeImportOpen = true; tocMenuOpen = false">导入知识点树</button>
+              <button v-if="!archived" :disabled="!currentCourseId()" @click="reidentifyChapters(); tocMenuOpen = false">重新识别目录</button>
+              <button v-if="!docsEnabled()" :disabled="!currentCourseId()" @click="kpTreeExportOpen = true; tocMenuOpen = false">导出知识点树</button>
+              <button v-if="!archived && !docsEnabled()" :disabled="!currentCourseId()" @click="kpTreeImportOpen = true; tocMenuOpen = false">导入知识点树</button>
               <button v-if="siyuanKpSyncVisible" @click="siyuanKpSyncOpen = true; tocMenuOpen = false">从思源同步</button>
             </div>
           </div>
