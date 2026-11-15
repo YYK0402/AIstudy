@@ -407,26 +407,27 @@
 /* ===== 首页看板 ===== */
 .hero {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 24px 26px; margin-bottom: 20px;
-  background: var(--as-bg-elev);
-  border: 1px solid var(--as-border);
-  border-radius: 14px;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
 }
-.hero .greet { font-family: var(--as-font-display); font-size: 24px; font-weight: 500; }
-.hero .greet small { display: block; font-family: var(--as-font-body); font-size: 12.5px; color: var(--as-text-dim); font-weight: 400; margin-top: 5px; }
+.hero .greet { font-size: 18px; font-weight: 600; color: var(--as-text); }
+.hero .greet small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--as-text-faint); }
+.hero-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* 统计 chip：限定在 .hero-chips 内，避免污染全局 .chip（筛选 chip，多视图共用） */
+.hero-chips .chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 12px; border: 1px solid var(--as-border); border-radius: 999px; background: var(--as-bg-elev); font-size: 12px; color: var(--as-text-dim); }
+.hero-chips .chip b { font-size: 15px; font-weight: 600; color: var(--as-text); font-variant-numeric: tabular-nums; }
+.mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; padding: 0 4px; }
+.mini-bars .mb { width: 5px; border-radius: 2px; background: var(--as-accent); opacity: 0.85; }
+.mini-bars .mb.zero { background: var(--as-border); opacity: 1; }
+/* .hero-actions / .streak 仍被 CourseHomeView（移动端课程首页 hero）使用 */
 .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.hero-stats { display: flex; align-items: center; gap: 22px; }
 .hero .streak { text-align: right; }
 .hero .streak + .streak { border-left: 1px solid var(--as-border); padding-left: 22px; }
 .hero .streak .num { font-family: var(--as-font-display); font-size: 34px; color: var(--as-accent-strong); line-height: 1; }
 .hero .streak .lbl { font-size: 11.5px; color: var(--as-text-faint); letter-spacing: .1em; margin-top: 4px; }
-.mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
-.mini-bars .mb { width: 5px; border-radius: 2px; background: var(--as-accent); opacity: .85; }
-.mini-bars .mb.zero { background: var(--as-border); opacity: 1; }
 
 /* 学习仪表盘：复习预测 + 错题快照 */
-.home-metrics { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin: 20px 0; }
-@media (max-width: 860px) { .home-metrics { grid-template-columns: 1fr; } }
+.home-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+@container (max-width: 900px) { .home-metrics { grid-template-columns: 1fr; } }
 .metric-card { cursor: pointer; transition: border-color .15s; }
 .metric-card:hover { border-color: var(--as-accent-line); }
 .metric-card h3 { margin-bottom: 12px; }
@@ -435,7 +436,7 @@
 .forecast-bars { display: flex; align-items: stretch; gap: 10px; height: 96px; }
 .fb { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1; height: 100%; }
 .fb-count { font-size: 11px; font-family: var(--as-font-mono); color: var(--as-text-dim); height: 16px; line-height: 16px; }
-.fb-bar { width: 100%; max-width: 34px; border-radius: 4px 4px 2px 2px; background: var(--as-accent); opacity: .85; }
+.fb-bar { width: 14px; border-radius: 2px; background: var(--as-accent); opacity: .85; }
 .fb-bar.zero { background: var(--as-bg-elev2); opacity: 1; }
 .fb-label { font-size: 10.5px; color: var(--as-text-faint); margin-top: 5px; }
 .wrong-stats { display: flex; gap: 10px; }
@@ -1248,33 +1249,28 @@
 .section-head .act { margin-left: auto; }
 .course-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .course-card {
-  background: var(--as-bg-elev); border: 1px solid var(--as-border);
-  border-radius: var(--as-radius); padding: 18px;
-  cursor: pointer; transition: all .18s;
+  background: var(--as-bg-elev); border: 1px solid var(--as-border-soft);
+  border-radius: var(--as-radius); padding: 16px;
+  cursor: pointer; transition: border-color .15s;
   display: flex; flex-direction: column;
 }
-.course-card:hover { border-color: var(--as-accent-line); transform: translateY(-3px); box-shadow: var(--as-shadow); }
+.course-card:hover { border-color: var(--as-border); }
 .course-card .cc-top { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
 .course-card .cc-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; font-size: 21px; flex-shrink: 0; }
-.course-card .cc-name { font-size: 15px; font-weight: 600; line-height: 1.25; }
-.course-card .cc-desc { font-size: 11.5px; color: var(--as-text-faint); margin-top: 3px; line-height: 1.4; }
+.course-card .cc-name { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.course-card .cc-desc { font-size: 12px; color: var(--as-text-faint); margin-top: 3px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .course-card .cc-progress { margin-bottom: 12px; }
-.course-card .cc-progress .bar { height: 6px; background: var(--as-bg-elev2); border-radius: 4px; overflow: hidden; }
-.course-card .cc-progress .bar i { display: block; height: 100%; border-radius: 4px; background: var(--as-green); transition: width .5s ease; }
-.course-card .cc-progress .pct { display: flex; justify-content: space-between; font-family: var(--as-font-mono); font-size: 11px; color: var(--as-text-dim); margin-top: 5px; }
+.course-card .cc-progress .progress { height: 4px; }
 .course-card .cc-stats { display: flex; gap: 14px; font-size: 11px; color: var(--as-text-faint); margin-bottom: 14px; }
-.course-card .cc-stats b { color: var(--as-text-dim); font-family: var(--as-font-mono); font-weight: 500; margin-right: 3px; }
 .course-card .cc-foot { display: flex; align-items: center; justify-content: space-between; row-gap: 6px; border-top: 1px solid var(--as-border-soft); padding-top: 12px; margin-top: auto; }
 .course-card .cc-todo { font-size: 11.5px; color: var(--as-accent-strong); display: flex; align-items: center; gap: 5px; }
-.course-card .cc-go { font-size: 12.5px; color: var(--as-text-dim); display: flex; align-items: center; gap: 4px; transition: all .15s; }
-.course-card:hover .cc-go { color: var(--as-accent-strong); }
+.course-card .cc-go { font-size: 12px; color: var(--as-accent); display: flex; align-items: center; gap: 4px; }
 .course-card.add {
   border-style: dashed; border-color: var(--as-border);
   align-items: center; justify-content: center; gap: 8px;
   color: var(--as-text-faint); background: transparent;
 }
 .course-card.archived { opacity: .72; }
-.course-card.archived:hover { border-color: var(--as-border); }
 .course-card .card-archive-btn { flex-shrink: 0; }
 
 /* 课程看板筛选 Tab */
@@ -1782,9 +1778,8 @@
 @container (max-width: 560px) {
   /* stat-grid 的 minmax(180px,1fr) 在窄容器仍保 180px 最小列宽 → 撑破，窄屏改单列 */
   .stat-grid { grid-template-columns: 1fr; }
-  /* 首页看板：问候与统计竖排，统计横铺整行 */
+  /* 首页看板：问候与统计 chip 竖排 */
   .hero { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .hero-stats { width: 100%; justify-content: space-between; }
   /* 区块头：标题行放不下时筛选 tabs 换行 */
   .section-head { flex-wrap: wrap; row-gap: 8px; }
   .section-head .filter-tabs { margin-left: 0; }
@@ -2000,14 +1995,8 @@
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  border: 1px dashed var(--as-accent);
-  background: var(--as-accent-soft);
+  border-style: dashed;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.course-card.sample:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 .course-card.sample .sample-head {
   display: flex;

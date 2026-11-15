@@ -4,10 +4,10 @@
   <div v-else class="page">
     <div class="hero">
       <div class="greet">{{ greeting }}，专心者<small>{{ courseStore.courses.length }} 门课程 · 点击课程卡片开始学习</small></div>
-      <div class="hero-stats">
-        <div class="streak"><div class="num">{{ streakDays }}</div><div class="lbl">连续学习天数</div></div>
-        <div class="streak"><div class="num">{{ todayMin }}</div><div class="lbl">今日（分钟）</div></div>
-        <div class="streak"><div class="num">{{ weekMin }}</div><div class="lbl">近 7 天（分钟）</div></div>
+      <div class="hero-chips">
+        <span class="chip"><b>{{ streakDays }}</b>连续学习</span>
+        <span class="chip"><b>{{ todayMin }}</b>今日（分钟）</span>
+        <span class="chip"><b>{{ weekMin }}</b>近 7 天（分钟）</span>
         <div class="mini-bars" title="近 7 天学习时长">
           <div v-for="d in trendDaily" :key="d.date" class="mb" :class="{ zero: d.seconds === 0 }" :style="{ height: trendBarH(d.seconds) }"></div>
         </div>
@@ -35,7 +35,7 @@
         @click="enterCourse(c)"
       >
         <div class="cc-top">
-          <div class="cc-icon" style="background:var(--as-accent-soft)" aria-hidden="true">{{ emojiOf(c.id) }}</div>
+          <div class="cc-icon" style="background:var(--as-bg-elev2)" aria-hidden="true">{{ emojiOf(c.id) }}</div>
           <div><div class="cc-name">{{ c.name }}<span v-if="c.isSample" class="tag sample-tag" style="margin-left:6px">示例</span><span v-if="isArchived(c)" class="tag archived-tag" style="margin-left:6px">已归档</span></div><div class="cc-desc">{{ c.description || "尚未添加简介" }}</div></div>
         </div>
         <div class="cc-stats" style="margin-top:14px">
