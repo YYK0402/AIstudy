@@ -21,10 +21,10 @@
     <LoadError v-else-if="error && !stats" :message="error" @retry="load" />
     <template v-else>
     <div class="stat-grid">
-      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-green)"></span>已掌握知识点</div><div class="v">{{ masteredCount }}<span> / {{ stats?.kp.total ?? 0 }}</span></div></div>
-      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-accent)"></span>待复习</div><div class="v">{{ dueReviewCount }}</div></div>
-      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-red)"></span>错题待攻克</div><div class="v">{{ stats?.quiz.wrongCount ?? 0 }}</div></div>
-      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-blue)"></span>题目总数</div><div class="v">{{ questionCount }}</div></div>
+      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-green)"></span>已掌握知识点</div><div class="v">{{ masteredCount }}<span> / {{ stats?.kp.total ?? 0 }}</span></div><div class="sub">掌握 + 精通</div></div>
+      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-accent)"></span>待复习</div><div class="v">{{ dueReviewCount }}</div><div class="sub">今日到期 · 间隔重复</div></div>
+      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-red)"></span>错题待攻克</div><div class="v">{{ stats?.quiz.wrongCount ?? 0 }}</div><div class="sub">{{ quizSub }}</div></div>
+      <div class="stat"><div class="k"><span class="dot" style="background:var(--as-blue)"></span>题目总数</div><div class="v">{{ questionCount }}</div><div class="sub">{{ questionSub || "—" }}</div></div>
     </div>
 
     <div v-if="stats?.lastStudyTime" class="s last-study t-faint" style="margin-top:10px">
@@ -92,6 +92,7 @@ import type { CourseStats, StudyTask, Mastery } from "../api";
 import StudyTaskRow from "../components/StudyTaskRow.vue";
 import CoursePackageExportModal from "../components/CoursePackageExportModal.vue";
 import { taskAction } from "../constants/tasks";
+import { QUESTION_SOURCE_LABELS } from "../api/constants";
 import SkeletonList from "../components/SkeletonList.vue";
 import LoadError from "../components/LoadError.vue";
 import { useLoad } from "../composables/useLoad";
@@ -108,6 +109,8 @@ const archived = computed(() => courseStore.currentCourse?.status === "archived"
 const stats = ref<CourseStats | null>(null);
 const dueReviewCount = ref(0);
 const questionCount = ref(0);
+const quizSub = ref("");
+const questionSub = ref("");
 const todayTasks = ref<StudyTask[]>([]);
 /** 正在写入的任务：防止连点，勾选框显示转圈 */
 const pendingTaskIds = ref<Set<number>>(new Set());
@@ -205,6 +208,14 @@ const { loading, error, load } = useLoad(async (ctx) => {
   dueReviewCount.value = courseStore.currentCourse?.reviewPaused ? 0 : due.length;
   questionCount.value = questions.length;
   todayTasks.value = tasks;
+  quizSub.value = s.quiz.total > 0 ? `已答 ${s.quiz.total} · 正确率 ${s.quiz.accuracy || "—"}` : "暂无作答";
+  const counts: Record<string, number> = {};
+  for (const q of questions) counts[q.source] = (counts[q.source] ?? 0) + 1;
+  const sourceOrder = ["ai", "material", "paper", "import"];
+  questionSub.value = sourceOrder
+    .filter((k) => counts[k])
+    .map((k) => `${QUESTION_SOURCE_LABELS[k] ?? k} ${counts[k]}`)
+    .join(" · ");
 });
 
 useDataSavedRefresh(() => void load());
@@ -216,6 +227,8 @@ watch(
     stats.value = null;
     dueReviewCount.value = 0;
     questionCount.value = 0;
+    quizSub.value = "";
+    questionSub.value = "";
     todayTasks.value = [];
     pendingTaskIds.value = new Set();
     void load();
