@@ -982,12 +982,12 @@
 .btn.rg.mid { color: var(--as-yellow); border-color: var(--as-border); }
 .btn.rg.good { color: var(--as-green); border-color: var(--as-green-line); }
 .stat .sub { font-size: 11px; color: var(--as-text-faint); }
-.dist-bar { display: flex; height: 26px; border-radius: var(--as-radius-sm); overflow: hidden; background: var(--as-bg-elev2); }
-.dist-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--as-on-accent); font-family: var(--as-font-mono); transition: width .3s; }
+.dist-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--as-bg-elev2); }
+.dist-seg { display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: #fff; transition: width .3s; }
 .dist-seg.proficient { background: var(--as-accent); }
 .dist-seg.mastered { background: var(--as-green); }
 .dist-seg.known { background: var(--as-blue); }
-.dist-seg.unlearn { background: var(--as-bg-hover); color: var(--as-text-dim); }
+.dist-seg.unlearn { background: var(--as-text-faint); opacity: .5; }
 .dist-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--as-text-dim); }
 .dist-legend .leg { display: inline-flex; align-items: center; gap: 6px; }
 .dist-legend .d { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -995,7 +995,8 @@
 .dist-legend .d.mastered { background: var(--as-green); }
 .dist-legend .d.known { background: var(--as-blue); }
 .dist-legend .d.unlearn { background: var(--as-text-faint); opacity: .5; }
-.report-body { margin-top: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.8; color: var(--as-text); background: var(--as-bg-elev2); border-radius: var(--as-radius-sm); white-space: pre-wrap; word-break: break-word; font-family: var(--as-font-mono); }
+.report-body { margin-top: 4px; padding: 14px 16px; font-size: 13px; line-height: 1.9; color: var(--as-text-dim); background: var(--as-bg-elev2); border-radius: var(--as-radius-sm); white-space: pre-wrap; word-break: break-word; }
+.report-body b { color: var(--as-text); }
 .q-list { display: flex; flex-direction: column; gap: 8px; }
 
 
@@ -1380,14 +1381,16 @@
 .prompt-ta:focus { outline: none; border-color: var(--as-accent-line); }
 
 /* ===== 薄弱点清单 ===== */
-.weak-list { display: flex; flex-direction: column; gap: 8px; }
-.weak-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--as-bg-elev2); border-radius: var(--as-radius-sm); }
-.weak-rank { font-family: var(--as-font-display); font-size: 18px; color: var(--as-accent-strong); width: 24px; text-align: center; flex-shrink: 0; }
+.weak-list { display: flex; flex-direction: column; }
+.weak-row { display: flex; align-items: center; gap: 11px; padding: 10px 2px; }
+.weak-row + .weak-row { border-top: 1px solid var(--as-border-soft); }
+.weak-rank { width: 22px; height: 22px; border-radius: 6px; background: var(--as-bg-elev2); color: var(--as-text-dim); display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; flex: none; }
+.weak-row:first-child .weak-rank { background: var(--as-red-soft); color: var(--as-red); }
 .weak-main { flex: 1; min-width: 0; }
-.weak-name { font-size: 13.5px; font-weight: 500; margin-bottom: 3px; }
-.weak-reasons { display: flex; flex-wrap: wrap; gap: 4px; }
+.weak-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.weak-reasons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .weak-reasons .tag-chip { font-size: 11px; padding: 1px 8px; color: var(--as-red); background: var(--as-red-soft); border-color: var(--as-red-line); }
-.weak-score { font-family: var(--as-font-mono); font-size: 13px; color: var(--as-text-dim); flex-shrink: 0; }
+.weak-score { font-size: 12px; color: var(--as-text-faint); font-variant-numeric: tabular-nums; flex: none; }
 
 /* ===== 近 30 天学习时长趋势 ===== */
 .trend-wrap { width: 100%; overflow-x: auto; }
@@ -1396,21 +1399,21 @@
 .trend-bar { fill: var(--as-accent); opacity: 0.85; }
 .trend-bar.today { fill: var(--as-accent-strong); opacity: 1; }
 .trend-bar.zero { fill: var(--as-border); opacity: 1; }
-.trend-label { font-size: 10px; fill: var(--as-text-faint); }
+.trend-label { font-size: 9px; fill: var(--as-text-faint); }
 
 /* ===== 掌握度热力图 ===== */
 .hm-list { display: flex; flex-direction: column; gap: 10px; }
 .hm-row.clickable { cursor: pointer; border-radius: 6px; }
 .hm-row.clickable:hover { background: var(--as-bg-elev2); }
-.hm-row { display: flex; align-items: flex-start; gap: 12px; }
-.hm-head { flex-shrink: 0; width: 150px; }
-.hm-name { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hm-progress { font-family: var(--as-font-mono); font-size: 11px; color: var(--as-text-dim); }
+.hm-row { display: flex; flex-direction: column; gap: 5px; }
+.hm-head { display: flex; align-items: center; gap: 8px; }
+.hm-name { font-size: 12.5px; font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-progress { font-size: 11.5px; color: var(--as-text-faint); font-variant-numeric: tabular-nums; }
 .hm-dots { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
-.hm-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; position: relative; transition: transform 0.12s ease; }
+.hm-dot { width: 16px; height: 16px; border-radius: 4px; display: inline-block; position: relative; transition: transform 0.12s ease; cursor: pointer; }
 /* 扩大命中区到 24px（WCAG 目标尺寸），不占布局空间 */
-.hm-dot::after { content: ""; position: absolute; inset: -6px; }
-.hm-dot:hover { transform: scale(1.35); }
+.hm-dot::after { content: ""; position: absolute; inset: -4px; }
+.hm-dot:hover { transform: scale(1.15); }
 .hm-dot.proficient { background: var(--as-accent); }
 .hm-dot.mastered { background: var(--as-green); }
 .hm-dot.known { background: var(--as-blue); }
@@ -1418,7 +1421,7 @@
 
 /* ===== 章节掌握树 ===== */
 .mtree { display: flex; flex-direction: column; gap: 8px; }
-.mtree-node { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--as-bg-elev2); border-left: 3px solid var(--as-border); border-radius: var(--as-radius-sm); }
+.mtree-node { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--as-bg-elev2); border-left: 3px solid var(--as-border); border-radius: 0 7px 7px 0; flex-wrap: wrap; }
 .mtree-node.lv-proficient { border-left-color: var(--as-accent); }
 .mtree-node.lv-mastered { border-left-color: var(--as-green); }
 .mtree-node.lv-known { border-left-color: var(--as-blue); }
@@ -1428,8 +1431,8 @@
 .mtree-node.sm .mtree-name { max-width: 260px; font-weight: 400; }
 /* L3 及更深节点：字号随 .sm 族再收一档 */
 .mtree-node.lv-deep .mtree-name { font-size: 12px; }
-.mtree-progress { font-family: var(--as-font-mono); font-size: 11px; color: var(--as-text-dim); flex-shrink: 0; }
-.mtree-bar { flex: 1; display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--as-bg-elev); min-width: 60px; }
+.mtree-progress { font-size: 11.5px; color: var(--as-text-faint); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.mtree-bar { width: 100%; display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--as-bg-elev); }
 .mtree-bar i { display: block; height: 100%; }
 .mtree-bar i.proficient { background: var(--as-accent); }
 .mtree-bar i.mastered { background: var(--as-green); }
