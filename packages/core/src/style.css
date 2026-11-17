@@ -1493,6 +1493,9 @@
 .round-sep { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
 .round-sep::before, .round-sep::after { content: ""; flex: 1; height: 1px; background: var(--as-border-soft); }
 .round-sep span { font-size: 10.5px; color: var(--as-text-faint); font-family: var(--as-font-mono); letter-spacing: 0.04em; }
+/* 收口态摘要条：已有完成轮、未开新轮时替代提问块 */
+.round-rest { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--as-bg-elev2); border-radius: 8px; font-size: 12.5px; }
+.round-rest .t-faint { flex: 1; }
 
 /* 评卷中动画气泡 */
 .msg.typing { display: flex; align-items: center; gap: 8px; color: var(--as-text-dim); font-size: 12.5px; }

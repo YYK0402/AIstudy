@@ -123,7 +123,7 @@
             <div class="chat-head">
               <div class="ai-avatar">AI</div>
               <div class="chat-title">冯诺依曼输出练习</div>
-              <span v-if="selectedKp" class="tag known" style="margin-left:auto"><span class="d"></span>第 {{ currentRoundNo }} 轮</span>
+              <span v-if="selectedKp" class="tag known" style="margin-left:auto"><span class="d"></span>{{ roundResting ? `已讲 ${history.length} 轮` : `第 ${currentRoundNo} 轮` }}</span>
             </div>
             <div class="chat-body">
               <template v-if="selectedKp">
@@ -138,6 +138,12 @@
                   </div>
                 </div>
                 <div class="round-block cur">
+                  <!-- 收口态：已有完成轮且未显式开新轮 → 摘要条 + 再讲一轮，不再重复提问 -->
+                  <div v-if="roundResting" class="round-rest">
+                    <span class="t-faint">已讲 {{ history.length }} 轮{{ latestScoreText }}</span>
+                    <button class="btn sm" @click="startNewRound">再讲一轮</button>
+                  </div>
+                  <template v-else>
                   <div class="round-sep"><span>当前轮 · 第 {{ currentRoundNo }} 轮</span></div>
                   <div class="msg ai">
                     <div class="who">
@@ -163,7 +169,11 @@
                       <router-link class="btn primary sm" :to="{ path: '/quiz', query: { kp: String(selectedKp.id) } }">去自测本知识点 →</router-link>
                       <button v-if="hasNext" class="btn sm" @click="nextKp">下一个知识点 →</button>
                     </div>
+                    <div class="msg-acts">
+                      <button class="btn sm ghost" @click="startNewRound">再讲一轮（换新提问）</button>
+                    </div>
                   </div>
+                  </template>
                 </div>
               </template>
               <div v-else class="s t-faint" style="padding:16px 0">选择知识点后，这里开始输出式练习</div>
@@ -171,11 +181,11 @@
             <div class="chat-input">
               <textarea
                 v-model="explanation"
-                :disabled="evaluating || !selectedKp"
-                placeholder="用你自己的话讲解这个知识点：它是什么？怎么理解？举例说明…（Enter 发送，Shift+Enter 换行）"
+                :disabled="evaluating || !selectedKp || roundResting"
+                :placeholder="roundResting ? '点「再讲一轮」开始新一轮作答' : '用你自己的话讲解这个知识点：它是什么？怎么理解？举例说明…（Enter 发送，Shift+Enter 换行）'"
                 @keydown="onExplainKeydown"
               ></textarea>
-              <button class="btn primary chat-submit" :disabled="!explanation.trim() || evaluating || !selectedKp" @click="submit">
+              <button class="btn primary chat-submit" :disabled="!explanation.trim() || evaluating || !selectedKp || roundResting" @click="submit">
                 {{ evaluating ? "AI 评估中…" : "提交" }}
               </button>
             </div>
@@ -359,6 +369,34 @@ const currentAskDisplay = computed(() => {
   return kp.askPrompt || aiPrompt(kp.name);
 });
 
+/** 新轮显式开启标记：有完成轮时进入 KP 默认收口（不自动开新轮），点「再讲一轮」才置 true */
+const newRoundOpen = ref(false);
+/** 收口态：有完成轮 + 未提交 + 未显式开新轮 → 只展示摘要条，不重复提问 */
+const roundResting = computed(
+  () => !!selectedKp.value && !lastResult.value && !newRoundOpen.value && history.value.length > 0,
+);
+/** 最新一轮得分（history 降序，最新在前） */
+const latestScoreText = computed(() => {
+  const top = history.value[0];
+  if (!top) return "";
+  const s = Number(top.aiScore);
+  return top.aiScore !== "" && Number.isFinite(s) ? ` · 最新 ${s} 分` : "";
+});
+
+/** 显式开启新一轮：清空当前轮状态并强制重掷新提问（避免再问同一句） */
+function startNewRound() {
+  const kp = selectedKp.value;
+  if (!kp) return;
+  newRoundOpen.value = true;
+  lastResult.value = null;
+  currentRoundAsk.value = "";
+  currentRoundExplain.value = "";
+  explanation.value = "";
+  explainError.value = "";
+  kpStartAt.value = Date.now();
+  void refreshAskPrompt(kp.id, true);
+}
+
 // ===== 费曼提问：AI 按 KP 内容生成（缓存于 KP，懒生成，同刻只跑一次） =====
 const askLoadingKpId = ref<number | null>(null);
 
@@ -368,10 +406,12 @@ async function refreshAskPrompt(kpId: number, force = false) {
   askLoadingKpId.value = kpId;
   try {
     const prompt = await generateKpAskPrompt(kp, force);
-    const target = knowledgePoints.value.find((k) => k.id === kpId);
-    if (target) {
-      target.askPrompt = prompt;
-      target.askPromptContent = `${target.name}|${target.content}`;
+    // api 层已把新提问直接写入合并视图的活引用（绕过 proxy，不触发响应式），
+    // 用新对象替换数组元素强制提问展示刷新
+    const idx = knowledgePoints.value.findIndex((k) => k.id === kpId);
+    if (idx >= 0) {
+      const old = knowledgePoints.value[idx];
+      knowledgePoints.value[idx] = { ...old, askPrompt: prompt, askPromptContent: `${old.name}|${old.content}` };
     }
   } catch (e) {
     // 静默回退固定提问，可用「换个问法」手动重试
@@ -439,6 +479,7 @@ watch(selectedKpId, async (id) => {
   currentRoundExplain.value = "";
   kpStartAt.value = Date.now();
   history.value = [];
+  newRoundOpen.value = true;
   if (id == null) return;
   try {
     history.value = await queryExplainRecords(id);
@@ -446,9 +487,11 @@ watch(selectedKpId, async (id) => {
     console.error("加载讲解历史失败:", e);
     history.value = [];
   }
-  // 无有效缓存（未生成过/内容已变化）→ 后台懒生成提问
+  // 有完成轮 → 收口态（不自动开新轮、不预生成提问，「再讲一轮」时才强制重掷）
+  newRoundOpen.value = history.value.length === 0;
+  // 无有效缓存（未生成过/内容已变化）→ 后台懒生成提问（仅收口态外需要展示提问时）
   const kp = knowledgePoints.value.find((k) => k.id === id);
-  if (kp && !isAskPromptFresh(kp)) void refreshAskPrompt(id);
+  if (kp && !isAskPromptFresh(kp) && history.value.length === 0) void refreshAskPrompt(id);
 });
 
 const { loading, error, load } = useLoad(async (ctx) => {
