@@ -406,9 +406,14 @@ export async function generateStudyPlan(
       aiContent = res.content;
       const validDates = new Set(dayKps.map((d) => d.date));
       const validKpIds = new Set(kps.map((k) => k.id));
+      // KP → 其 learn 日期：review/practice 必须排在学习日之后，防止 AI 排"学当天/未学先复习"
+      const learnDateOf = new Map<number, string>();
+      for (const d of dayKps) for (const k of d.kps) learnDateOf.set(k.id, d.date);
       for (const item of parseAiPlanExtraResponse(res.content)) {
         if (!validDates.has(item.date)) continue;
         if (item.kpId !== 0 && !validKpIds.has(item.kpId)) continue;
+        if (item.kpId !== 0 && item.date <= (learnDateOf.get(item.kpId) ?? input.targetDate)) continue;
+        if (item.kpId === 0 && item.date <= input.startDate) continue;
         extraItems.push(item);
       }
       planTask.done(`学习计划已生成：共 ${days} 天，穿插 ${extraItems.length} 个 AI 补充任务`);

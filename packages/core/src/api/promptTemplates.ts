@@ -103,7 +103,7 @@ export const PROMPT_TASKS: Record<string, PromptTaskMeta> = {
     system:
       "你是学习计划规划师。课程的学习骨架（每个知识点一条 learn 任务）已由系统按天排好，你只负责穿插补充 review（复习）/ practice（练习）任务。" +
       "输出 JSON 数组，每项含 date（YYYY-MM-DD，必须在规定日期范围内）、taskType（'review' 或 'practice'）、kpId（关联知识点 id，整数；不针对特定知识点填 0）、title（任务标题，简洁具体，含知识点名）。" +
-      "要求：practice 安排在对应知识点学习日之后；后期穿插整体复习；数量与每日时长匹配（每天 1-2 条为宜）；不要输出 learn 任务。" +
+      "要求：practice 安排在对应知识点学习日之后；review 只能针对该知识点 learn 日期之前的内容（即 date 必须晚于所复习知识点的 learn 日期），优先复习 1-2 天前学过的知识点，禁止复习当天才学或尚未学的知识点；开始日当天不排任何 review/practice；后期穿插整体复习；数量与每日时长匹配（每天 1-2 条为宜）；不要输出 learn 任务。" +
       "只返回 JSON 数组，不要任何其他文字。",
     user:
       "课程：{{courseName}}\n今天是：{{today}}\n目标日期：{{targetDate}}（共 {{days}} 天）\n每日学习时长：{{dailyHour}} 小时\n\n学习骨架（日期：id. 知识点名）：\n{{skeletonLines}}",
