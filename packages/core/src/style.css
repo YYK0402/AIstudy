@@ -1575,6 +1575,27 @@
 .gen-scope { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .gen-done { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; }
 
+/* ===== 题库筛选区（知识点 + 题型） ===== */
+.q-filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--as-bg-elev2); border-radius: 8px; margin-bottom: 10px; }
+.q-filter-sep { width: 1px; height: 16px; background: var(--as-border-soft); margin: 0 4px; flex-shrink: 0; }
+.q-filter-kp { display: inline-flex; align-items: center; gap: 5px; }
+.q-filter-kp-x { border: none; background: none; padding: 0; cursor: pointer; color: var(--as-text-faint); font-size: 12px; line-height: 1; }
+.q-filter-kp-x:hover { color: var(--as-red); }
+
+/* ===== AI 出题弹窗 ===== */
+.qgen-modal { max-height: 86vh; display: flex; flex-direction: column; }
+.qgen-kp-row { display: flex; align-items: center; gap: 10px; }
+
+/* ===== 组卷面板·手动选题 ===== */
+.qset-manual { margin-top: 8px; border: 1px solid var(--as-border-soft); border-radius: 8px; overflow: hidden; }
+.qm-search { width: 100%; box-sizing: border-box; border: none; border-bottom: 1px solid var(--as-border-soft); padding: 8px 10px; font-size: 12.5px; background: var(--as-bg-elev2); outline: none; }
+.qset-manual .qe-empty { padding: 14px 10px; }
+.qm-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; cursor: pointer; border-bottom: 1px solid var(--as-border-soft); }
+.qm-row:last-child { border-bottom: none; }
+.qm-row:hover { background: var(--as-bg-elev2); }
+.qm-row input { accent-color: var(--as-accent); flex-shrink: 0; }
+.qm-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--as-text); }
+
 
 /* ===== 资料预览弹窗 ===== */
 .mp-modal {

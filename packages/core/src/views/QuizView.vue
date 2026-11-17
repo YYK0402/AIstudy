@@ -347,58 +347,14 @@
           <AppIcon name="spark" :size="14" /> {{ selfTestBusy ? "出题中…" : "生成自测题并开始" }}
         </button>
         <button class="btn ghost sm" @click="kpChangeOpen = true">换一个</button>
-        <button class="st-close" title="关闭" @click="selfTestKpId = null"><AppIcon name="x" :size="14" /></button>
-      </div>
-
-      <div v-show="!practicing && !archived" class="card">
-        <h3>AI 出题
-          <span style="margin-left:auto;font-size:11px;color:var(--as-text-faint)">从已抽取的知识点命题</span>
-        </h3>
-        <div v-if="knowledgePoints.length === 0" class="empty-state" style="padding:20px 0">
-          <span class="ico"><AppIcon name="spark" :size="28" /></span> 暂无知识点，请先上传资料并抽取知识点
-        </div>
-        <template v-else>
-          <GenConfigBar
-            :selected-count="selectedKpIds.length"
-            :disabled="generating"
-            :action-label="generating ? '出题中…' : '开始出题'"
-            @select="genKpOpen = true"
-            @action="generate"
-          >
-            <template #options>
-              <div class="field">
-                <label>题型</label>
-                <select v-model="genQType" :disabled="generating" aria-label="题型">
-                  <option v-for="t in courseQTypes" :key="t.key" :value="t.key">{{ t.label }}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>难度</label>
-                <select v-model="genDifficulty" :disabled="generating" aria-label="难度">
-                  <option v-for="(label, key) in QUESTION_DIFFICULTY_LABELS" :key="key" :value="key">{{ label }}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>数量</label>
-                <select v-model.number="genCount" :disabled="generating" aria-label="数量">
-                  <option v-for="n in 5" :key="n" :value="n">{{ n }} 题</option>
-                </select>
-              </div>
-            </template>
-          </GenConfigBar>
-          <div v-if="genError" class="s t-danger" style="margin-top:10px">✗ {{ genError }}</div>
-          <div v-else-if="genCreated.length > 0" class="gen-done">
-            <span class="t-success">✓ 已生成 {{ genCreated.length }} 道题目</span>
-            <button class="btn sm primary" @click="practiceGenerated">立即刷题 →</button>
-            <button class="btn sm ghost" @click="genCreated = []">收起</button>
-          </div>
-        </template>
+        <button class="st-close" title="关闭" @click="closeSelfTest"><AppIcon name="x" :size="14" /></button>
       </div>
 
       <div v-show="!practicing" class="card">
         <h3>题库
           <span style="margin-left:auto;font-size:11px;color:var(--as-text-faint)">共 {{ questions.length }} 题</span>
           <button v-if="!archived" class="btn ghost sm" @click="importOpen = true" style="margin-left:12px">导入真题</button>
+          <button v-if="!archived" class="btn ghost sm" @click="genModalOpen = true" style="margin-left:8px">AI 出题</button>
           <button class="btn ghost sm" @click="paperModalOpen = true" style="margin-left:8px">试卷管理</button>
           <button class="btn ghost sm" :disabled="filteredQuestions.length === 0" @click="exportMarkdown" style="margin-left:8px">导出</button>
           <button
@@ -417,20 +373,19 @@
           :message="error"
           @retry="load"
         />
-        <EmptyState v-else-if="questions.length === 0" compact icon="pencil" text="题库为空。&#10;先在上方「AI 出题」选择知识点生成，或导入已有真题。">
-          <button class="btn sm primary" :disabled="!currentCourseId()" @click="scrollToGen">去出题</button>
+        <EmptyState v-else-if="questions.length === 0" compact icon="pencil" text="题库为空。&#10;用「AI 出题」按知识点生成，或导入已有真题。">
+          <button class="btn sm primary" :disabled="!currentCourseId() || archived" @click="genModalOpen = true">去出题</button>
         </EmptyState>
         <template v-else>
-          <div v-if="!archived" class="q-batch-bar">
-            <button class="chip" :class="{ on: selectedAll }" @click="toggleSelectAll">
-              {{ selectedAll ? "取消全选" : "全选" }}（{{ filteredQuestions.length }}）
+          <div class="q-filter-bar">
+            <button v-if="!archived" class="chip" :class="{ on: filterKpIds.length > 0 }" @click="filterKpOpen = true">
+              知识点：{{ filterKpIds.length === 0 ? "全部" : `已选 ${filterKpIds.length}` }}
             </button>
-            <span v-if="selectedIds.size > 0" class="q-batch-count">已选 {{ selectedIds.size }} 题</span>
-            <span style="flex:1"></span>
-            <button class="btn sm ghost" :disabled="selectedIds.size === 0" @click="batchKpOpen = true">批量绑定知识点</button>
-            <button class="btn sm ghost danger" :disabled="selectedIds.size === 0" @click="batchDelete">批量删除</button>
-          </div>
-          <div class="filter-chips">
+            <span v-for="id in filterKpIds" :key="id" class="tag-plain q-filter-kp">
+              {{ kpNameOf(id) }}
+              <button class="q-filter-kp-x" title="移除该筛选" @click="removeFilterKp(id)">×</button>
+            </span>
+            <span class="q-filter-sep"></span>
             <button class="chip" :class="{ on: filterType === '' }" @click="filterType = ''">全部</button>
             <button
               v-for="t in courseQTypes"
@@ -439,6 +394,18 @@
               :class="{ on: filterType === t.key }"
               @click="filterType = filterType === t.key ? '' : t.key"
             >{{ t.label }}</button>
+            <span style="flex:1"></span>
+            <button v-if="hasActiveFilter" class="btn sm ghost" @click="clearFilters">清除筛选</button>
+          </div>
+          <div v-if="!archived" class="q-batch-bar">
+            <button class="chip" :class="{ on: selectedAll }" @click="toggleSelectAll">
+              {{ selectedAll ? "取消全选" : "全选" }}（{{ filteredQuestions.length }}）
+            </button>
+            <span v-if="selectedIds.size > 0" class="q-batch-count">已选 {{ selectedIds.size }} 题</span>
+            <span style="flex:1"></span>
+            <button class="btn sm primary" :disabled="selectedIds.size === 0" @click="practiceSelected">刷题已选（{{ selectedIds.size }}）</button>
+            <button class="btn sm ghost" :disabled="selectedIds.size === 0" @click="batchKpOpen = true">批量绑定知识点</button>
+            <button class="btn sm ghost danger" :disabled="selectedIds.size === 0" @click="batchDelete">批量删除</button>
           </div>
           <div class="q-list">
             <div v-for="q in pagedQuestions" :key="q.id" class="q-fixed">
@@ -489,16 +456,26 @@
         :preset="setPreset"
         :reveal-default="quizRevealDefault"
         :reveal-locked="currentTestContext?.kind === 'exam'"
+        :initial-selected-ids="setInitialSelectedIds"
         @close="onSetModalClose"
         @generated="onQuizGenerated"
       />
+      <QuestionGenModal
+        :open="genModalOpen"
+        :course-id="currentCourseId()"
+        :knowledge-points="knowledgePoints"
+        :chapters="chapters"
+        @close="genModalOpen = false"
+        @generated="onGenGenerated"
+        @practice="onGenPractice"
+      />
       <KpSelectModal
-        :open="genKpOpen"
+        :open="filterKpOpen"
         :chapters="chapters"
         :kps="knowledgePoints"
-        :initial-selected="selectedKpIds"
-        @close="genKpOpen = false"
-        @confirm="onGenKpConfirm"
+        :initial-selected="filterKpIds"
+        @close="filterKpOpen = false"
+        @confirm="onFilterKpConfirm"
       />
       <KpSelectModal
         :open="kpChangeOpen"
@@ -539,13 +516,12 @@ onDeactivated(() => {
     editing.value = null;
     batchKpOpen.value = false;
     setModalOpen.value = false;
-    genKpOpen.value = false;
+    genModalOpen.value = false;
     kpChangeOpen.value = false;
     importOpen.value = false;
     paperModalOpen.value = false;
     askModalOpen.value = false;
 });
-import GenConfigBar from "../components/GenConfigBar.vue";
 import EmptyState from "../components/EmptyState.vue";
 import AppIcon from "../components/AppIcon.vue";
 import { onDeactivated, computed, onMounted, ref, watch } from "vue";
@@ -560,6 +536,7 @@ import {
   submitAnswer,
   regradeAnswer,
   GradingFailedError,
+  buildQuizList,
   parseQuestionKpIds,
   parseQuestionOptions,
   shuffleList,
@@ -582,6 +559,7 @@ import type { AnswerResult } from "../api";
 import QuestionEditModal from "../components/QuestionEditModal.vue";
 import QuestionBatchKpModal from "../components/QuestionBatchKpModal.vue";
 import QuestionSetModal from "../components/QuestionSetModal.vue";
+import QuestionGenModal from "../components/QuestionGenModal.vue";
 import AskModal from "../components/AskModal.vue";
 import SkeletonList from "../components/SkeletonList.vue";
 import LoadError from "../components/LoadError.vue";
@@ -610,25 +588,52 @@ const router = useRouter();
 const knowledgePoints = ref<KnowledgePoint[]>([]);
 const questions = ref<Question[]>([]);
 const chapters = ref<Chapter[]>([]);
-const selectedKpIds = ref<number[]>([]);
-const genKpOpen = ref(false);
-const genQType = ref<string>("single");
-const genDifficulty = ref<QuestionDifficulty>("easy");
-const genCount = ref(3);
-const generating = ref(false);
-const genError = ref("");
-const genCreated = ref<Question[]>([]);
+// ===== 题库筛选区：知识点（多选）+ 题型（单选） =====
+const filterKpIds = ref<number[]>([]);
+const filterKpOpen = ref(false);
 const filterType = ref("");
+/** AI 出题弹窗（原顶部卡片移入弹窗） */
+const genModalOpen = ref(false);
 
-function onGenKpConfirm(ids: number[]) {
-  selectedKpIds.value = ids;
-  genKpOpen.value = false;
+const hasActiveFilter = computed(() => filterKpIds.value.length > 0 || filterType.value !== "");
+
+function clearFilters() {
+  filterKpIds.value = [];
+  filterType.value = "";
 }
 
-function practiceGenerated() {
-  if (genCreated.value.length === 0) return;
-  beginQuiz(shuffleList(genCreated.value));
-  genCreated.value = [];
+function onFilterKpConfirm(ids: number[]) {
+  filterKpIds.value = ids;
+  filterKpOpen.value = false;
+}
+
+function removeFilterKp(id: number) {
+  filterKpIds.value = filterKpIds.value.filter((x) => x !== id);
+}
+
+function kpNameOf(id: number): string {
+  return knowledgePoints.value.find((k) => k.id === id)?.name ?? `#${id}`;
+}
+
+/** 生成成功：新题并入题库（弹窗内展示结果与「立即刷题」） */
+function onGenGenerated(list: Question[]) {
+  questions.value = [...list, ...questions.value];
+}
+
+/** 生成后立即开刷 */
+function onGenPractice(list: Question[]) {
+  if (list.length === 0) return;
+  questions.value = [...list, ...questions.value];
+  genModalOpen.value = false;
+  beginQuiz(shuffleList(list));
+}
+
+/** 批量条「刷题已选」：用勾选题直接开刷（乱序 + 全局默认阅卷时机） */
+function practiceSelected() {
+  const list = questions.value.filter((q) => selectedIds.value.has(q.id));
+  if (list.length === 0) return;
+  selectedIds.value = new Set();
+  beginQuiz(shuffleList(list));
 }
 
 // ===== 去自测（?kp=）banner =====
@@ -648,7 +653,15 @@ const selfTestPool = computed(() =>
 function onSelfTestKpConfirm(ids: number[]) {
   kpChangeOpen.value = false;
   selfTestKpId.value = ids.length > 0 ? ids[0] : null;
+  // 自测与筛选区同源：知识点筛选跟随自测 KP
+  filterKpIds.value = ids.length > 0 ? [ids[0]] : [];
   selfTestError.value = "";
+}
+
+/** 关闭自测 banner → 清除知识点筛选回全题库 */
+function closeSelfTest() {
+  selfTestKpId.value = null;
+  filterKpIds.value = [];
 }
 
 function startSelfTest() {
@@ -656,7 +669,7 @@ function startSelfTest() {
   beginQuiz(shuffleList(selfTestPool.value));
 }
 
-/** 无题时一键：AI 生成该 KP 自测题 → 生成完直接开刷 */
+/** 无题时一键：AI 生成该 KP 自测题（默认 3 题·单选·简单）→ 生成完直接开刷 */
 async function generateSelfTest() {
   const kp = selfTestKp.value;
   if (!kp || !currentCourseId() || selfTestBusy.value) return;
@@ -665,12 +678,12 @@ async function generateSelfTest() {
   try {
     const created = await generateQuestions(currentCourseId(), {
       kpIds: [kp.id],
-      count: genCount.value,
-      qType: genQType.value,
-      difficulty: genDifficulty.value,
+      count: 3,
+      qType: "single",
+      difficulty: "easy",
     });
     if (created.length === 0) {
-      selfTestError.value = "AI 未生成题目，请重试或调整下方题型/难度";
+      selfTestError.value = "AI 未生成题目，请重试，或用「AI 出题」自定义题型/难度";
       return;
     }
     questions.value = [...created, ...questions.value];
@@ -684,8 +697,15 @@ async function generateSelfTest() {
   }
 }
 
+/** 筛选区结果：知识点（任一命中）× 题型（单选）；自测 banner 的 N 与列表同源 */
 const filteredQuestions = computed(() =>
-  filterType.value === "" ? questions.value : questions.value.filter((q) => q.qType === filterType.value),
+  buildQuizList(questions.value, {
+    qTypes: filterType.value === "" ? [] : [filterType.value],
+    difficulties: [],
+    kpIds: filterKpIds.value,
+    count: 9999,
+    random: false,
+  }),
 );
 
 // 题库列表分页（50/页）：长题库只渲染当前页
@@ -696,7 +716,7 @@ const pagedQuestions = computed(() =>
   filteredQuestions.value.slice((questionPage.value - 1) * QUESTION_PAGE_SIZE, questionPage.value * QUESTION_PAGE_SIZE),
 );
 // 筛选变化回第一页；删除导致当前页空时回落
-watch(filterType, () => {
+watch([filterType, filterKpIds], () => {
   questionPage.value = 1;
 });
 watch(questionPage, (p) => {
@@ -1131,9 +1151,8 @@ const setModalOpen = ref(false);
 /** 预填（章节复盘 ?set= / 结业模考）：知识点范围 + 标题；关闭面板后清除 */
 const setPreset = ref<{ kpIds: number[]; title: string } | null>(null);
 
-function scrollToGen() {
-  document.querySelector(".gen-bar")?.scrollIntoView({ block: "center", behavior: "smooth" });
-}
+/** 组卷面板手动选题带入：页面已勾选题（preset 入口如章节复盘/模考不带货） */
+const setInitialSelectedIds = computed(() => (setPreset.value ? [] : [...selectedIds.value]));
 
 function openSetModal() {
   if (practicing.value) return;
@@ -1221,6 +1240,8 @@ function enterKpPractice() {
     return;
   }
   selfTestKpId.value = kpId;
+  // 自测与筛选区同源：知识点筛选设为自测 KP
+  filterKpIds.value = [kpId];
   selfTestError.value = "";
   clearQuery();
 }
@@ -1387,7 +1408,7 @@ async function submitCurrent(secOverride?: number) {
       quizError.value = "判分失败，作答已保存";
     } else {
       console.error("提交作答失败:", e);
-      // 在刷题卡片内提示（genError 属于出题卡片，刷题时不可见）
+      // 在刷题卡片内提示
       quizError.value = e instanceof Error ? e.message : String(e);
     }
   } finally {
@@ -1481,27 +1502,6 @@ const { loading, error, load } = useLoad(async (ctx) => {
 
 // keep-alive 缓存下切回本页不重挂载：其他页签的数据变更（如「课程内容」页提取题目）按 DATA_SAVED 脏集刷新
 useDataSavedRefresh(() => void load());
-
-async function generate() {
-  if (!currentCourseId() || selectedKpIds.value.length === 0) return;
-  generating.value = true;
-  genError.value = "";
-  genCreated.value = [];
-  try {
-    const created = await generateQuestions(currentCourseId(), {
-      kpIds: selectedKpIds.value,
-      count: genCount.value,
-      qType: genQType.value,
-      difficulty: genDifficulty.value,
-    });
-    genCreated.value = created;
-    questions.value = [...created, ...questions.value];
-  } catch (e) {
-    genError.value = e instanceof Error ? e.message : String(e);
-  } finally {
-    generating.value = false;
-  }
-}
 
 const editing = ref<Question | null>(null);
 
@@ -1618,10 +1618,8 @@ watch(
       endPractice();
       getBridge().showMessage("已切换课程，本次练习已结束");
     }
-    genError.value = "";
-    genCreated.value = [];
-    selectedKpIds.value = [];
     filterType.value = "";
+    filterKpIds.value = [];
     selectedIds.value = new Set();
     selfTestKpId.value = null;
     void load();

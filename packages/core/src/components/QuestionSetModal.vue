@@ -51,17 +51,40 @@
               v-model="kpIds"
             />
           </div>
+          <div class="field">
+            <label>手动选题<span class="s t-faint" style="margin-left:6px">勾选后优先于筛选组卷</span></label>
+            <div class="qset-row" style="margin-bottom:8px">
+              <button class="chip" :class="{ on: manualExpanded }" @click="manualExpanded = !manualExpanded">
+                {{ manualExpanded ? "收起" : "展开" }}（已选 {{ manualIds.size }} 题）
+              </button>
+              <template v-if="manualExpanded">
+                <button class="chip" :disabled="manualCandidates.length === 0" @click="selectAllMatched">
+                  全选当前筛选（{{ manualCandidates.length }}）
+                </button>
+                <button class="chip" :disabled="manualIds.size === 0" @click="manualIds = new Set()">清空</button>
+              </template>
+            </div>
+            <div v-if="manualExpanded" class="qset-manual">
+              <input v-model="manualSearch" class="qm-search" placeholder="搜索题干…" />
+              <div v-if="manualVisible.length === 0" class="qe-empty">当前筛选/搜索下无题目</div>
+              <label v-for="q in manualVisible" :key="q.id" class="qm-row">
+                <input type="checkbox" :checked="manualIds.has(q.id)" @change="toggleManual(q.id)" />
+                <span class="tag" :class="q.qType" style="flex-shrink:0">{{ qTypeLabel(q.qType) }}</span>
+                <span class="qm-title">{{ q.title }}</span>
+              </label>
+            </div>
+          </div>
           <div class="mode-grid">
             <div class="field" style="margin-bottom:0">
-              <label>题目数量</label>
+              <label>题目数量<span v-if="manualOn" class="s t-faint" style="margin-left:6px">手动选题生效，数量不适用</span></label>
               <div class="qset-row" style="margin-bottom:8px">
-                <button v-for="n in [5, 10, 20]" :key="n" class="chip" :class="{ on: !countAll && count === n }" @click="setCount(n)">{{ n }} 题</button>
-                <button class="chip" :class="{ on: countAll }" @click="countAll = true">全部</button>
+                <button v-for="n in [5, 10, 20]" :key="n" class="chip" :class="{ on: !countAll && count === n }" :disabled="manualOn" @click="setCount(n)">{{ n }} 题</button>
+                <button class="chip" :class="{ on: countAll }" :disabled="manualOn" @click="countAll = true">全部</button>
               </div>
               <input
                 type="number"
                 v-model.number="count"
-                :disabled="countAll"
+                :disabled="countAll || manualOn"
                 :min="1"
                 :max="Math.max(matched, 50)"
                 @input="countAll = false"
@@ -82,8 +105,9 @@
               </div>
             </div>
           </div>
-          <div class="s qset-match" :class="{ warn: matched === 0 }">
-            <template v-if="matched === 0">当前筛选无匹配题目，请调整条件</template>
+          <div class="s qset-match" :class="{ warn: pool.length === 0 }">
+            <template v-if="manualOn">已手动选题 <b>{{ manualIds.size }}</b> 题（优先于筛选条件）</template>
+            <template v-else-if="matched === 0">当前筛选无匹配题目，请调整条件</template>
             <template v-else>
               当前筛选匹配 <b>{{ matched }}</b> 题
               <template v-if="!countAll && count > matched">（不足所选数量，将全出 {{ matched }} 题）</template>
@@ -107,15 +131,17 @@ import { computed, ref, watch } from "vue";
 import {
   buildQuizList,
   QUESTION_DIFFICULTY_LABELS,
+  shuffleList,
 } from "../api";
 import type { Chapter, KnowledgePoint, Question, QuestionDifficulty } from "../api";
 import KpTreePicker from "./KpTreePicker.vue";
 import AppIcon from "./AppIcon.vue";
-import { courseTypeList } from "../utils/questionTypes";
+import { courseTypeList, typeLabelOf } from "../utils/questionTypes";
 import { useCourseStore } from "../stores/course";
 
 const courseStore = useCourseStore();
 const courseQTypes = computed(() => courseTypeList(courseStore.currentCourse));
+const qTypeLabel = (key: string) => typeLabelOf(courseStore.currentCourse, key);
 
 const props = defineProps<{
   open: boolean;
@@ -128,6 +154,8 @@ const props = defineProps<{
   revealDefault?: "immediate" | "afterAll";
   /** 模考强制整卷阅卷：锁定为 afterAll，不可选 */
   revealLocked?: boolean;
+  /** 打开时带入的手动选题（页面题库勾选；preset 入口应传空） */
+  initialSelectedIds?: number[];
 }>();
 
 const emit = defineEmits<{
@@ -142,8 +170,12 @@ const count = ref(10);
 const countAll = ref(false);
 const random = ref(true);
 const revealMode = ref<"immediate" | "afterAll">("immediate");
+// 手动选题：与页面题库勾选共享来源；勾选后优先于筛选组卷
+const manualIds = ref<Set<number>>(new Set());
+const manualExpanded = ref(false);
+const manualSearch = ref("");
 
-// 打开时重置为默认（整课程），并按预填入口初始化知识点范围
+// 打开时重置为默认（整课程），并按预填入口初始化知识点范围 / 手动选题
 watch(
   () => props.open,
   (v) => {
@@ -155,6 +187,9 @@ watch(
     countAll.value = false;
     random.value = true;
     revealMode.value = props.revealLocked ? "afterAll" : (props.revealDefault ?? "immediate");
+    manualIds.value = new Set(props.initialSelectedIds ?? []);
+    manualExpanded.value = manualIds.value.size > 0;
+    manualSearch.value = "";
   },
 );
 
@@ -170,15 +205,51 @@ const matched = computed(
     }).length,
 );
 
-const pool = computed(() =>
+/** 手动选题区候选：复用上方筛选控件（题型/难度/知识点）作为快筛 */
+const manualCandidates = computed(() =>
   buildQuizList(props.questions, {
+    qTypes: qTypes.value,
+    difficulties: difficulties.value,
+    kpIds: kpIds.value,
+    count: 9999,
+    random: false,
+  }),
+);
+
+/** 手动选题区展示：候选再按题干搜索过滤 */
+const manualVisible = computed(() => {
+  const kw = manualSearch.value.trim();
+  return kw === "" ? manualCandidates.value : manualCandidates.value.filter((q) => q.title.includes(kw));
+});
+
+const manualOn = computed(() => manualIds.value.size > 0);
+
+const pool = computed(() => {
+  if (manualOn.value) {
+    const list = props.questions.filter((q) => manualIds.value.has(q.id));
+    return random.value ? shuffleList(list) : list;
+  }
+  return buildQuizList(props.questions, {
     qTypes: qTypes.value,
     difficulties: difficulties.value,
     kpIds: kpIds.value,
     count: countAll.value ? matched.value : count.value,
     random: random.value,
-  }),
-);
+  });
+});
+
+function toggleManual(id: number) {
+  const next = new Set(manualIds.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  manualIds.value = next;
+}
+
+function selectAllMatched() {
+  const next = new Set(manualIds.value);
+  for (const q of manualCandidates.value) next.add(q.id);
+  manualIds.value = next;
+}
 
 function toggleQType(t: string) {
   qTypes.value = qTypes.value.includes(t) ? qTypes.value.filter((x) => x !== t) : [...qTypes.value, t];
