@@ -1430,25 +1430,27 @@
 .study-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; align-items: start; }
 @media (max-width: 960px) { .study-layout { grid-template-columns: 1fr; } }
 
-.read-panel .kp-title { font-family: var(--as-font-display); font-size: 21px; font-weight: 500; margin-bottom: 6px; }
+.read-panel .kp-title { font-size: 16px; font-weight: 650; margin-bottom: 2px; }
 .read-panel .kp-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
 .read-panel .kp-path { font-size: 11.5px; color: var(--as-text-faint); }
-.read-panel .kp-body { font-size: 13.5px; color: var(--as-text-dim); line-height: 1.8; }
-.read-panel .kp-body p { margin-bottom: 12px; white-space: pre-wrap; word-break: break-word; }
+.read-panel .kp-body { font-size: 13px; color: var(--as-text-dim); line-height: 1.85; }
+.read-panel .kp-body p { margin-bottom: 10px; white-space: pre-wrap; word-break: break-word; }
+.read-panel .kp-body b, .read-panel .kp-body strong { color: var(--as-text); font-weight: 600; }
+.read-panel .kp-body u { text-decoration-color: var(--as-accent-line); }
 .read-panel .src { margin-top: 16px; padding: 10px 12px; background: var(--as-bg-elev2); border-left: 3px solid var(--as-accent-line); border-radius: 0 var(--as-radius-sm) var(--as-radius-sm) 0; font-size: 12px; color: var(--as-text-faint); }
 
 /* 过往学习会话（跨知识点，课程维度） */
 .ps-list { display: flex; flex-direction: column; gap: 6px; }
-.ps-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--as-bg-elev2); border: 1px solid var(--as-border-soft); border-radius: var(--as-radius-sm); cursor: pointer; transition: all 0.15s; }
-.ps-item:hover { border-color: var(--as-accent-line); transform: translateX(2px); }
-.ps-item.on { border-color: var(--as-accent-line); background: var(--as-accent-soft); }
-.ps-name { font-size: 13px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ps-meta { font-size: 11px; color: var(--as-text-faint); font-family: var(--as-font-mono); flex-shrink: 0; }
-.ps-time { font-size: 10.5px; color: var(--as-text-faint); font-family: var(--as-font-mono); flex-shrink: 0; }
+.ps-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
+.ps-item:hover { background: var(--as-bg-elev2); }
+.ps-item.on { background: var(--as-accent-soft); }
+.ps-name { font-size: 13px; font-weight: 550; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-meta { font-size: 11.5px; color: var(--as-text-faint); flex-shrink: 0; }
+.ps-time { font-size: 11px; color: var(--as-text-faint); flex-shrink: 0; }
 
-.chat-panel { display: flex; flex-direction: column; height: 560px; }
-.chat-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--as-border-soft); }
-.chat-head .ai-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--as-accent); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--as-on-accent); flex-shrink: 0; }
+.chat-panel { display: flex; flex-direction: column; max-height: 560px; }
+.chat-head { display: flex; align-items: center; gap: 9px; padding-bottom: 10px; border-bottom: 1px solid var(--as-border-soft); }
+.chat-head .ai-avatar { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--as-accent), var(--as-purple)); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
 .chat-title { font-size: 13px; font-weight: 600; }
 .chat-body { flex: 1; overflow-y: auto; padding: 14px 2px; display: flex; flex-direction: column; gap: 10px; }
 .msg { max-width: 92%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.65; }
@@ -1459,9 +1461,9 @@
 .ask-reroll:hover:not(:disabled) { color: var(--as-accent-strong); border-color: var(--as-accent-line); background: var(--as-accent-soft); }
 .ask-reroll:disabled { opacity: 0.5; cursor: default; }
 .ask-loading { color: var(--as-text-faint); }
-.msg .score { font-size: 15px; font-weight: 600; font-family: var(--as-font-mono); }
-.msg .score.pass { color: var(--as-green); }
-.msg .score.fail { color: var(--as-red); }
+.msg .score { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 8px; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.msg .score.pass { background: var(--as-green-soft); color: var(--as-green); }
+.msg .score.fail { background: var(--as-red-soft); color: var(--as-red); }
 .msg .fb { margin-top: 6px; font-size: 12.5px; line-height: 1.65; color: var(--as-text-dim); white-space: pre-wrap; word-break: break-word; }
 .msg-acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
@@ -1480,13 +1482,15 @@
 .msg.typing .dots i:nth-child(3) { animation-delay: 0.4s; }
 @keyframes typingBlink { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
 
-.chat-input { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--as-border-soft); }
-.chat-input textarea { flex: 1; resize: none; height: 56px; background: var(--as-bg-elev2); border: 1px solid var(--as-border); border-radius: var(--as-radius-sm); color: var(--as-text); padding: 10px 12px; font-family: var(--as-font-body); font-size: 13px; scrollbar-width: none; }
+.chat-input { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--as-border-soft); align-items: flex-end; }
+.chat-input textarea { flex: 1; resize: none; height: 64px; background: var(--as-bg-elev); border: 1px solid var(--as-border); border-radius: var(--as-radius-sm); color: var(--as-text); padding: 9px 11px; font-family: var(--as-font-body); font-size: 12.5px; scrollbar-width: none; }
 .chat-input textarea::-webkit-scrollbar { display: none; }
 .chat-input textarea:focus { outline: none; border-color: var(--as-accent-line); }
 .chat-submit { min-width: 104px; justify-content: center; }
 
-.session-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.session-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.session-strip .chip { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 12px; }
+.session-strip .chip--done { background: var(--as-green-soft); border-color: var(--as-green-line); color: var(--as-green); opacity: 1; text-decoration: none; }
 
 
 /* ===== 知识点树选择器（章-节-知识点 三级树） ===== */
