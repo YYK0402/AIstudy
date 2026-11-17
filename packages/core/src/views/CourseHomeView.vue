@@ -118,9 +118,9 @@ const masteredCount = computed(
 );
 
 const MASTERY_ROWS: Array<{ key: Mastery; label: string; color: string }> = [
-  { key: "proficient", label: "精通", color: "var(--as-green)" },
-  { key: "mastered", label: "掌握", color: "var(--as-blue)" },
-  { key: "known", label: "了解", color: "var(--as-accent)" },
+  { key: "proficient", label: "精通", color: "var(--as-accent)" },
+  { key: "mastered", label: "掌握", color: "var(--as-green)" },
+  { key: "known", label: "了解", color: "var(--as-blue)" },
   { key: "unlearn", label: "未学", color: "var(--as-text-faint)" },
 ];
 

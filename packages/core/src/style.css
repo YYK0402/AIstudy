@@ -3,33 +3,36 @@
   -webkit-user-select: text;
   /* 弹窗 teleport 到 app 根（.content 容器之外），以 app 根为容器才能覆盖弹窗内窄屏规则 */
   container-type: inline-size;
-  --as-bg: #0b0b0e;
-  --as-bg-elev: #141417;
-  --as-bg-elev2: #1c1c21;
-  --as-bg-hover: #232329;
-  --as-border: #2a2a31;
-  --as-border-soft: #1f1f24;
-  --as-text: #f4f4f5;
-  --as-text-dim: #a1a1aa;
-  --as-text-faint: #5b5b63;
-  --as-accent: #818cf8;
-  --as-accent-strong: #a5b4fc;
-  --as-accent-soft: rgba(129, 140, 248, 0.14);
-  --as-accent-line: rgba(129, 140, 248, 0.4);
-  --as-green: #4ade80;
-  --as-green-soft: rgba(74, 222, 128, 0.13);
-  --as-green-line: rgba(74, 222, 128, 0.4);
-  --as-blue: #60a5fa;
-  --as-blue-soft: rgba(96, 165, 250, 0.13);
-  --as-blue-line: rgba(96, 165, 250, 0.4);
-  --as-red: #f87171;
-  --as-red-soft: rgba(248, 113, 113, 0.13);
-  --as-red-line: rgba(248, 113, 113, 0.4);
-  --as-yellow: #fbbf24;
-  --as-teal: #2dd4bf;
-  --as-purple: #c4b5fd;
-  --as-purple-soft: rgba(196, 181, 253, 0.14);
-  --as-purple-line: rgba(196, 181, 253, 0.42);
+  --as-bg: #0f1317;
+  --as-bg-elev: #161b21;
+  --as-bg-elev2: #1c222a;
+  --as-bg-hover: #222b35;
+  --as-border: #222932;
+  --as-border-soft: #1c222a;
+  --as-text: #d3d8dd;
+  --as-text-dim: #98a0a9;
+  --as-text-faint: #646c76;
+  --as-accent: #7fa3c2;
+  --as-accent-strong: #93b4ce;
+  --as-accent-soft: rgba(127, 163, 194, 0.1);
+  --as-accent-line: rgba(127, 163, 194, 0.28);
+  --as-pri-bg: #3e5a70;
+  --as-pri-bg-hover: #46647c;
+  --as-pri-tx: #dce7ef;
+  --as-green: #7fb392;
+  --as-green-soft: rgba(122, 178, 143, 0.12);
+  --as-green-line: rgba(122, 178, 143, 0.3);
+  --as-blue: #7fa3c2;
+  --as-blue-soft: rgba(127, 163, 194, 0.1);
+  --as-blue-line: rgba(127, 163, 194, 0.28);
+  --as-red: #b97f76;
+  --as-red-soft: rgba(185, 127, 118, 0.12);
+  --as-red-line: rgba(185, 127, 118, 0.3);
+  --as-yellow: #c9a85c;
+  --as-teal: #6fae9f;
+  --as-purple: #8f82b5;
+  --as-purple-soft: rgba(143, 130, 181, 0.1);
+  --as-purple-line: rgba(143, 130, 181, 0.28);
   --as-font-display: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --as-font-body: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --as-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", monospace;
@@ -52,47 +55,50 @@
   --as-gap-xl: 20px;
   --as-gap-2xl: 24px;
   /* 层级约定：1 根 / 30 行菜单 / 50 章节树面板 / 60 保存浮标 / 100 课程下拉 / 200 顶栏 / 250-251 移动端弹层 / 300 通知面板 / 400 弹窗 */
-  --as-on-accent: #0b0b0e;
-  --as-sidebar-bg: #0e0e11;
-  --as-topbar-bg: rgba(11, 11, 14, 0.7);
-  --as-badge: #dc2626;
-  --as-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --as-on-accent: #0f1317;
+  --as-sidebar-bg: #12161b;
+  --as-topbar-bg: rgba(15, 19, 23, 0.72);
+  --as-badge: #b97f76;
+  --as-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 /* 浅色主题 */
 .ai-study-app[data-theme="light"] {
-  --as-bg: #fafafa;
+  --as-bg: #f6f7f8;
   --as-bg-elev: #ffffff;
-  --as-bg-elev2: #f4f4f5;
-  --as-bg-hover: #ececee;
-  --as-border: #e4e4e7;
-  --as-border-soft: #efefef;
-  --as-text: #18181b;
-  --as-text-dim: #52525b;
-  --as-text-faint: #a1a1aa;
-  --as-accent: #4f46e5;
-  --as-accent-strong: #4338ca;
-  --as-accent-soft: rgba(79, 70, 229, 0.08);
-  --as-accent-line: rgba(79, 70, 229, 0.32);
-  --as-green: #16a34a;
-  --as-green-soft: rgba(22, 163, 74, 0.1);
-  --as-green-line: rgba(22, 163, 74, 0.35);
-  --as-blue: #2563eb;
-  --as-blue-soft: rgba(37, 99, 235, 0.1);
-  --as-blue-line: rgba(37, 99, 235, 0.35);
-  --as-red: #dc2626;
-  --as-red-soft: rgba(220, 38, 38, 0.1);
-  --as-red-line: rgba(220, 38, 38, 0.35);
-  --as-yellow: #d97706;
-  --as-teal: #0d9488;
-  --as-purple: #7c3aed;
-  --as-purple-soft: rgba(124, 58, 237, 0.1);
-  --as-purple-line: rgba(124, 58, 237, 0.35);
+  --as-bg-elev2: #eff1f3;
+  --as-bg-hover: #e9ecef;
+  --as-border: #e3e6e9;
+  --as-border-soft: #eaedf0;
+  --as-text: #2a2e33;
+  --as-text-dim: #5f666e;
+  --as-text-faint: #9aa0a8;
+  --as-accent: #5c7d9e;
+  --as-accent-strong: #4c6b89;
+  --as-accent-soft: rgba(92, 125, 158, 0.08);
+  --as-accent-line: rgba(92, 125, 158, 0.3);
+  --as-pri-bg: #5c7d9e;
+  --as-pri-bg-hover: #4c6b89;
+  --as-pri-tx: #ffffff;
+  --as-green: #47795c;
+  --as-green-soft: rgba(78, 138, 102, 0.1);
+  --as-green-line: rgba(78, 138, 102, 0.32);
+  --as-blue: #4e7396;
+  --as-blue-soft: rgba(78, 115, 150, 0.08);
+  --as-blue-line: rgba(78, 115, 150, 0.3);
+  --as-red: #b0564e;
+  --as-red-soft: rgba(176, 86, 78, 0.08);
+  --as-red-line: rgba(176, 86, 78, 0.3);
+  --as-yellow: #9a7b3a;
+  --as-teal: #3f8a80;
+  --as-purple: #7a6f9e;
+  --as-purple-soft: rgba(122, 111, 158, 0.08);
+  --as-purple-line: rgba(122, 111, 158, 0.3);
   --as-on-accent: #ffffff;
-  --as-sidebar-bg: #f7f7f8;
-  --as-topbar-bg: rgba(250, 250, 250, 0.7);
-  --as-badge: #dc2626;
-  --as-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --as-sidebar-bg: #f2f4f6;
+  --as-topbar-bg: rgba(255, 255, 255, 0.72);
+  --as-badge: #b0564e;
+  --as-shadow: 0 1px 2px rgba(42, 46, 51, 0.04), 0 8px 24px rgba(42, 46, 51, 0.06);
   color-scheme: light;
 }
 /* 主题切换按钮 */
@@ -160,7 +166,7 @@
   appearance: none;
   -webkit-appearance: none;
   background-color: var(--as-bg-elev);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%23818cf8' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%237fa3c2' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   background-repeat: no-repeat;
   background-position: right 10px center;
   border: 1px solid var(--as-border);
@@ -173,7 +179,7 @@
   transition: border-color .15s;
 }
 .ai-study-app[data-theme="light"] select {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%234f46e5' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%235c7d9e' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 }
 .ai-study-app select:focus { outline: none; border-color: var(--as-accent-line); }
 .ai-study-app select:disabled { opacity: .55; cursor: not-allowed; }
@@ -373,12 +379,12 @@
   font-family: var(--as-font-body);
 }
 .btn:hover { border-color: var(--as-accent-line); background: var(--as-bg-hover); }
-.btn.primary { background: var(--as-accent); border-color: transparent; color: var(--as-on-accent); font-weight: 500; }
+.btn.primary { background: var(--as-pri-bg); border-color: transparent; color: var(--as-pri-tx); font-weight: 500; }
 .btn:active { transform: translateY(1px); }
 .btn.primary:active { opacity: .9; }
 .btn:disabled { opacity: .48; cursor: not-allowed; }
 .btn:disabled:active { transform: none; }
-.btn.primary:hover { background: var(--as-accent-strong); }
+.btn.primary:hover { background: var(--as-pri-bg-hover); }
 .btn.ghost { background: transparent; }
 .btn.sm { padding: 5px 11px; font-size: 12px; }
 
