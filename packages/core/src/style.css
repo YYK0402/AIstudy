@@ -626,8 +626,8 @@
 
 /* ===== 题库 / 刷题 ===== */
 .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.model-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.model-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: var(--as-bg-elev2); border-radius: var(--as-radius-sm); font-size: 12.5px; }
+.model-list { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.model-item { display: flex; align-items: center; gap: 9px; padding: 7px 0; background: transparent; border-radius: var(--as-radius-sm); font-size: 12.5px; flex-wrap: wrap; }
 /* 模型表单行（添加/编辑）：窄容器下自动换行，保证「确定」按钮不被 overflow:hidden 裁掉 */
 .model-form { flex-wrap: wrap; row-gap: 8px; }
 .model-form select, .model-form input { min-width: 0; }
@@ -639,9 +639,9 @@
 .provider-item .p-action { cursor: pointer; color: var(--as-text-faint); opacity: .7; transition: all .15s; font-size: 13px; padding: 2px 4px; }
 .provider-item .p-action:hover { opacity: 1; color: var(--as-accent-strong); }
 .provider-item .p-action.danger:hover { color: var(--as-red); }
-.provider-item .expand-tgl { cursor: pointer; color: var(--as-text-faint); transition: transform .15s; font-size: 10px; }
+.provider-item .expand-tgl { cursor: pointer; color: var(--as-text-faint); transition: transform .15s; font-size: 9px; flex: none; }
 .provider-item.expanded .expand-tgl { transform: rotate(90deg); }
-.provider-models { grid-column: 1 / -1; padding-left: 48px; }
+.provider-models { margin: 2px 0 8px 18px; padding: 8px 12px; border-left: 2px solid var(--as-border-soft); }
 .model-item input { background: var(--as-bg-elev); border: 1px solid var(--as-border); color: var(--as-text); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-family: var(--as-font-body); width: 110px; }
 .model-item input:focus { outline: none; border-color: var(--as-accent-line); }
 .provider-wrap { display: flex; flex-direction: column; }
@@ -1031,23 +1031,24 @@
 
 /* ===== 模型配置 ===== */
 .provider-list { display: flex; flex-direction: column; gap: 10px; }
-.provider-item { padding: 14px 16px; background: var(--as-bg-elev); border: 1px solid var(--as-border-soft); border-radius: var(--as-radius-sm); display: flex; align-items: center; gap: 14px; transition: all .15s; }
-.provider-item:hover { border-color: var(--as-accent-line); }
-.provider-item .logo { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; font-weight: 600; flex-shrink: 0; font-family: var(--as-font-display); }
-.provider-item .info { flex: 1; }
-.provider-item .info .n { font-size: 13.5px; font-weight: 500; }
-.provider-item .info .s { font-size: 11.5px; color: var(--as-text-faint); }
+.provider-item { padding: 11px 8px; background: transparent; border: none; border-radius: var(--as-radius-sm); display: flex; align-items: center; gap: 11px; transition: background .15s; }
+.provider-item:hover { background: var(--as-bg-elev2); }
+.provider-item .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0; font-family: var(--as-font-display); }
+.provider-item .info { flex: 1; min-width: 0; }
+.provider-item .info .n { font-size: 13.5px; font-weight: 600; }
+.provider-item .info .s { font-size: 11.5px; color: var(--as-text-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .switch { width: 38px; height: 22px; border-radius: 12px; background: var(--as-bg-hover); position: relative; cursor: pointer; transition: background .18s; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--as-text-dim); transition: all .18s; }
 .switch.on { background: var(--as-accent); }
 .switch.on::after { left: 19px; background: var(--as-on-accent); }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.status-dot.ok { background: var(--as-green); box-shadow: 0 0 6px var(--as-green); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.status-dot.ok { background: var(--as-green); }
 .status-dot.bad { background: var(--as-red); }
 
-.task-assign { display: flex; flex-direction: column; gap: 8px; }
-.ta-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--as-bg-elev2); border-radius: var(--as-radius-sm); }
-.ta-row .t { flex: 1; font-size: 13px; }
+.task-assign { display: flex; flex-direction: column; }
+.ta-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.ta-row + .ta-row { border-top: 1px solid var(--as-border-soft); }
+.ta-row .t { flex: 1; font-size: 13px; min-width: 0; }
 .ta-row select {
   background-color: var(--as-bg-elev);
   padding: 6px 28px 6px 10px; font-size: 12.5px;
@@ -1063,12 +1064,12 @@
 .table-scroll::-webkit-scrollbar { height: 8px; }
 .table-scroll::-webkit-scrollbar-thumb { background: var(--as-border); border-radius: 4px; }
 .log-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.log-table th { text-align: left; color: var(--as-text-faint); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--as-border); font-size: 11px; letter-spacing: .06em; }
-.log-table td { padding: 9px 10px; border-bottom: 1px solid var(--as-border-soft); color: var(--as-text-dim); }
+.log-table th { text-align: left; color: var(--as-text-faint); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--as-border-soft); font-size: 11px; letter-spacing: .06em; }
+.log-table td { padding: 8px; border-bottom: 1px solid var(--as-border-soft); color: var(--as-text-dim); }
 .log-table tr:hover td { background: var(--as-bg-elev2); }
-.log-table .mono { font-family: var(--as-font-mono); font-size: 12px; }
+.log-table .mono { font-family: var(--as-font-mono); font-size: 11.5px; }
 .log-table tr.log-row { cursor: pointer; }
-.log-table tr.log-row.active td { background: var(--as-bg-elev2); }
+.log-table tr.log-row.active td { background: var(--as-accent-soft); }
 .log-table tr.log-detail-row td { background: var(--as-bg-elev); padding: 10px 12px; line-height: 1.7; font-size: 12px; color: var(--as-text-dim); }
 .log-table .log-err { color: var(--as-red); font-family: var(--as-font-mono); font-size: 12px; white-space: pre-wrap; word-break: break-all; margin-top: 4px; }
 
@@ -1365,10 +1366,10 @@
 }
 
 /* ===== 设置页 Tab + 提示词模板 ===== */
-.settings-tabs { display: flex; gap: 2px; margin-bottom: 16px; border-bottom: 1px solid var(--as-border); }
-.settings-tab { padding: 8px 16px; font-size: 13px; border: none; background: transparent; color: var(--as-text-faint); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
-.settings-tab:hover { color: var(--as-text-dim); }
-.settings-tab.on { color: var(--as-accent-strong); border-bottom-color: var(--as-accent); font-weight: 600; }
+.settings-tabs { display: flex; gap: 4px; background: var(--as-bg-elev2); padding: 3px; border-radius: 9px; width: fit-content; margin-bottom: 14px; }
+.settings-tab { padding: 6px 16px; border-radius: 7px; font-size: 12.5px; border: none; background: transparent; color: var(--as-text-dim); cursor: pointer; transition: background .15s, color .15s; }
+.settings-tab:hover { color: var(--as-text); }
+.settings-tab.on { background: var(--as-bg-elev); color: var(--as-text); font-weight: 600; }
 .code-inline { font-family: var(--as-font-mono); font-size: 11px; background: var(--as-bg-elev2); border: 1px solid var(--as-border-soft); border-radius: 4px; padding: 1px 5px; color: var(--as-accent-strong); }
 .ptag { font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid; }
 .ptag.def { color: var(--as-text-faint); border-color: var(--as-border); }
@@ -1779,12 +1780,12 @@
   position: fixed; right: 28px; bottom: 24px; z-index: 60;
   display: flex; align-items: center; gap: 12px;
   padding: 8px 8px 8px 16px;
-  background: var(--as-bg-elev);
-  border: 1px solid var(--as-border);
+  background: var(--as-accent-soft);
+  border: 1px solid var(--as-accent-line);
   border-radius: 999px;
   box-shadow: var(--as-shadow);
 }
-.save-float span { font-size: 12px; color: var(--as-text-dim); }
+.save-float span { font-size: 12.5px; color: var(--as-accent-strong); }
 
 
 /* 键盘焦点可见（不影响鼠标点击） */
