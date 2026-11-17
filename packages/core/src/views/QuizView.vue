@@ -14,6 +14,7 @@
             <div class="qs-num" :class="{ pass: summaryPct >= 60, fail: summaryPct < 60 }">{{ summaryPct }}</div>
             <div class="qs-label">得分率</div>
           </div>
+          <div class="qs-main">
           <div class="qs-stats">
             <span class="qs-stat ok">答对 {{ quizSummary.correct }}</span>
             <span class="qs-stat bad">答错 {{ quizSummary.total - quizSummary.correct }}</span>
@@ -37,6 +38,7 @@
             <button class="btn primary" @click="startReviewAt(0)">查看试卷</button>
             <button class="btn ghost" @click="againPractice">再来一轮</button>
             <button class="btn ghost" @click="endPractice">返回题库</button>
+          </div>
           </div>
         </div>
         <!-- ===== 试卷回顾（逐题上下切换 + 题号导航阵） ===== -->
