@@ -1018,10 +1018,12 @@
 
 
 /* ===== 闪卡本列表 ===== */
-.fc-list { display: flex; flex-direction: column; gap: 8px; }
-.fc-item { padding: 10px 14px; background: var(--as-bg-elev); border: 1px solid var(--as-border-soft); border-radius: var(--as-radius-sm); }
-.fc-front { font-size: 13.5px; font-weight: 500; line-height: 1.5; margin-bottom: 8px; }
-.fc-foot { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--as-text-faint); }
+.fc-list { display: flex; flex-direction: column; }
+.fc-item { padding: 12px 10px; border-radius: 7px; }
+.fc-item + .fc-item { border-top: 1px solid var(--as-border-soft); }
+.fc-front { font-size: 13.5px; font-weight: 550; line-height: 1.6; }
+.fc-foot { display: flex; align-items: center; gap: 9px; margin-top: 8px; font-size: 11.5px; color: var(--as-text-faint); flex-wrap: wrap; }
+.fc-foot .btn { flex: none; }
 
 /* ===== 报告 ===== */
 
