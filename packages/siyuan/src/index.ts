@@ -37,6 +37,51 @@ const PLUGIN_INSTANCE_ID = `${Date.now().toString(36)}-${Math.random().toString(
 // callAi 入参类型直接取桥接契约定义，避免双写
 type CallAiInput = Parameters<StudyBridge["callAi"]>[0];
 
+// ===== TEMP-DIAG（2026-11-17 course-1 题库丢失排查埋点，定位后必须整段移除）=====
+function diagStack(): string {
+  return (new Error().stack ?? "")
+    .split("\n")
+    .slice(1, 7)
+    .map((l) => l.trim())
+    .join(" | ");
+}
+
+function dataShape(data: AppData): Record<string, unknown> {
+  const byCourse = (key: "questions" | "answerRecords" | "flashCards" | "examPapers" | "questionAsks") => {
+    const m: Record<string, number> = {};
+    for (const it of data[key] as Array<{ courseId?: number }>) {
+      const c = String(it.courseId ?? "?");
+      m[c] = (m[c] ?? 0) + 1;
+    }
+    return m;
+  };
+  return {
+    questions: data.questions.length,
+    qByCourse: byCourse("questions"),
+    arByCourse: byCourse("answerRecords"),
+    fcByCourse: byCourse("flashCards"),
+    paByCourse: byCourse("examPapers"),
+    askByCourse: byCourse("questionAsks"),
+    chapters: data.chapters.length,
+    kps: data.knowledgePoints.length,
+    studyLogs: data.studyLogs.length,
+    studyTasks: data.studyTasks.length,
+    courses: data.courses.map((c) => c.id),
+  };
+}
+
+function asDiag(kind: string, payload: Record<string, unknown>): void {
+  try {
+    const w = window as unknown as { __AS_DIAG__?: Array<Record<string, unknown>> };
+    if (!w.__AS_DIAG__) w.__AS_DIAG__ = [];
+    w.__AS_DIAG__.push({ t: Date.now(), kind, ...payload });
+    if (w.__AS_DIAG__.length > 300) w.__AS_DIAG__.splice(0, w.__AS_DIAG__.length - 300);
+  } catch {
+    // 诊断埋点失败忽略
+  }
+}
+// ===== END TEMP-DIAG =====
+
 declare global {
   interface Window {
     AiStudyApp: {
@@ -473,6 +518,7 @@ export default class AiStudyPlugin extends Plugin {
   private mergedView: AppData | null = null;
 
   private setMergedView(view: AppData | null): void {
+    asDiag("setMergedView", { shape: view ? dataShape(view) : null, stack: diagStack() });
     this.mergedView = view;
     // this.data 同步维护仅为调试可见性；正确性不依赖它
     if (view) this.data[DATA_STORAGE] = view;
@@ -560,9 +606,32 @@ export default class AiStudyPlugin extends Plugin {
     if (!this.dataReady) {
       throw new Error("数据未就绪（加载失败），保存已暂停，请重启插件");
     }
+    asDiag("commit", { shape: dataShape(data), stack: diagStack() });
     await migrateProviderKeys(data);
     applyRetention(data);
     const { global, courses } = splitAppData(data);
+    for (const [id, cd] of courses) {
+      const baseline = this.writtenBaselines.get(courseStorageName(id));
+      if (!baseline) continue;
+      try {
+        const baseObj = JSON.parse(baseline) as { questions?: unknown[] };
+        const baseN = (baseObj.questions ?? []).length;
+        if (cd.questions.length < baseN) {
+          asDiag("WipeDetect", {
+            course: id,
+            input: cd.questions.length,
+            baseline: baseN,
+            shape: dataShape(data),
+            stack: diagStack(),
+          });
+          console.error(
+            `[siyuan-ai-study][DIAG] 提交缺 course-${id} 题目：input=${cd.questions.length} baseline=${baseN}`,
+          );
+        }
+      } catch {
+        // 诊断比对失败忽略
+      }
+    }
     const dirty: { global: boolean; courseIds: number[] } = { global: false, courseIds: [] };
     try {
       // 新环境状态复核：data 文件现已存在（其他窗口写入 / 手动拷入 / 同步已送达）→ 空态已不存在
@@ -888,7 +957,8 @@ export default class AiStudyPlugin extends Plugin {
         ({ attempt, error, willRetry }) => {
           const friendly = this.toFriendlyAiError(error, provider);
           const suffix = willRetry ? `（第 ${attempt}/${maxAttempts} 次尝试失败，稍后自动重试）` : "";
-          this.appendLog(data, input.taskKey, provider.name, input.modelId, 0, 0, "error", `${friendly.message}${suffix}`);
+          // AI 调用期间内存视图可能被外部刷新替换，日志必须落在当前视图
+          this.appendLog(this.getData(), input.taskKey, provider.name, input.modelId, 0, 0, "error", `${friendly.message}${suffix}`);
         },
         undefined,
         () => entry.canceled,
@@ -897,8 +967,9 @@ export default class AiStudyPlugin extends Plugin {
       const canceled = entry.canceled;
       // 取消不记 AI 日志（非模型失败，不污染统计）
       if (!canceled) {
-        // 最后一次失败的日志已在 onFail 中记录
-        await this.persist(data);
+        // 最后一次失败的日志已在 onFail 中记录；持久化当前视图（调用期间视图可能已被替换，
+        // persist 旧对象会把磁盘与内存一起回滚到调用开始前的状态）
+        await this.persist(this.getData());
       }
       throw canceled ? new Error("AI 调用已取消") : this.toFriendlyAiError(error, provider);
     } finally {
@@ -907,8 +978,10 @@ export default class AiStudyPlugin extends Plugin {
         this.inflightAi.delete(key);
       }
     }
-    this.appendLog(data, input.taskKey, provider.name, input.modelId, result.tokenIn, result.tokenOut, "success", "");
-    await this.persist(data);
+    // 同 onFail：以调用结束时的当前视图记日志并落盘，避免回滚调用期间的新变更
+    const latest = this.getData();
+    this.appendLog(latest, input.taskKey, provider.name, input.modelId, result.tokenIn, result.tokenOut, "success", "");
+    await this.persist(latest);
     return result;
   }
 
