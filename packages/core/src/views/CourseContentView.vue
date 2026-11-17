@@ -2,7 +2,6 @@
   <div class="page">
     <div class="page-title course-page-title">
       <h1>课程内容</h1><div class="desc">章节 · 单元 · 知识点 · 关联资料</div>
-      <button v-if="!archived" class="btn primary sm" :disabled="!currentCourseId()" @click="addTopChapter">＋ 添加章节</button>
     </div>
 
     <div v-if="archived" class="archived-banner" style="margin-bottom:14px">
@@ -20,6 +19,7 @@
       <div class="card">
         <h3>目录结构
           <template v-if="!archived">
+            <button v-if="!batchMode" class="btn primary sm" :disabled="!currentCourseId()" @click="addTopChapter">＋ 添加章节</button>
             <button v-if="!batchMode" class="btn sm ghost" title="批量删除章节" :disabled="!currentCourseId() || chapters.length === 0" @click="enterBatchMode"><AppIcon name="check-square" :size="13" /><span>批量删除</span></button>
             <button v-else class="btn sm ghost" @click="exitBatchMode">取消</button>
           </template>
@@ -70,29 +70,31 @@
               :title="selectedChapterName"
             > · {{ selectedChapterName }}</span>
           </span>
-          <span class="kp-head-actions">
-            <span v-if="unassignedCount > 0" class="up-chip" :class="{ active: showUnassigned }" @click="toggleUnassigned">未分配 {{ unassignedCount }}</span>
-            <template v-if="!archived">
-              <button v-if="unassignedCount > 0 && chapters.length > 0" class="btn sm ghost" :disabled="relinking" @click="autoRelink">
-                <AppIcon name="spark" :size="14" /> {{ relinking ? "归位中…" : "自动归位" }}
-              </button>
-              <button v-if="!kpBatchMode" class="btn sm ghost" title="AI 将单段内容的知识点重写为结构化排版（保留原意/数值/术语，只调排版）" :disabled="reformatNeeds === 0 || reformatting" @click="startReformat">
-                <AppIcon name="spark" :size="14" /> {{ reformatting ? `整理中 ${reformatDone}/${reformatTotal}` : `AI 整理内容（${reformatNeeds}）` }}
-              </button>
-              <button v-if="!kpBatchMode" class="btn sm ghost" title="批量删除知识点" :disabled="filteredKnowledgePoints.length === 0" @click="enterKpBatchMode"><AppIcon name="check-square" :size="13" /><span>批量删除</span></button>
-              <button v-else class="btn sm ghost" @click="exitKpBatchMode">取消</button>
-              <button v-if="!kpBatchMode" class="btn primary sm" title="手动新建知识点（默认归入当前选中章节）" :disabled="!currentCourseId()" @click="startNewKp">＋ 新建知识点</button>
-            </template>
-            <span class="kp-count">共 {{ filteredKnowledgePoints.length }} 个</span>
-          </span>
+          <span class="kp-count">共 {{ filteredKnowledgePoints.length }} 个</span>
         </h3>
-        <input
-          v-model="searchKeyword"
-          class="search-input"
-          type="text"
-          aria-label="搜索知识点名称或内容"
-          placeholder="搜索知识点名称 / 内容…"
-        />
+        <div class="kp-toolbar">
+          <input
+            v-model="searchKeyword"
+            class="search-input"
+            type="text"
+            aria-label="搜索知识点名称或内容"
+            placeholder="搜索知识点名称 / 内容…"
+          />
+          <template v-if="!archived">
+            <button v-if="!kpBatchMode" class="btn sm ghost" title="AI 将单段内容的知识点重写为结构化排版（保留原意/数值/术语，只调排版）" :disabled="reformatNeeds === 0 || reformatting" @click="startReformat">
+              <AppIcon name="spark" :size="14" /> {{ reformatting ? `整理中 ${reformatDone}/${reformatTotal}` : `AI 整理内容（${reformatNeeds}）` }}
+            </button>
+            <button v-if="!kpBatchMode" class="btn sm ghost" title="批量删除知识点" :disabled="filteredKnowledgePoints.length === 0" @click="enterKpBatchMode"><AppIcon name="check-square" :size="13" /><span>批量删除</span></button>
+            <button v-else class="btn sm ghost" @click="exitKpBatchMode">取消</button>
+            <button v-if="!kpBatchMode" class="btn primary sm" title="手动新建知识点（默认归入当前选中章节）" :disabled="!currentCourseId()" @click="startNewKp">＋ 新建知识点</button>
+          </template>
+        </div>
+        <div v-if="unassignedCount > 0" class="kp-unassigned">
+          <span class="up-chip" :class="{ active: showUnassigned }" @click="toggleUnassigned">未分配 {{ unassignedCount }}</span>
+          <button v-if="!archived && chapters.length > 0" class="btn sm ghost" :disabled="relinking" @click="autoRelink">
+            <AppIcon name="spark" :size="14" /> {{ relinking ? "归位中…" : "自动归位" }}
+          </button>
+        </div>
         <div v-if="!currentCourseId()" class="empty-state" style="padding:24px 0">
           <span class="ico"><AppIcon name="folder" :size="28" /></span> 请先选择课程
         </div>
