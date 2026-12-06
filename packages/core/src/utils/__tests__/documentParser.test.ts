@@ -58,29 +58,17 @@ describe("aggregatePdfRows（y/3 桶化行聚合）", () => {
 
 import { extractHeadingsFromMarkdown } from "../documentParser";
 
-describe("extractHeadingsFromMarkdown 编号标题识别（M1 放宽）", () => {
+describe("extractHeadingsFromMarkdown 仅认显式 #（本地层级推断移除，2026-12-06）", () => {
   const levels = (md: string) => extractHeadingsFromMarkdown(md).map((h) => `${h.level}:${h.text}`);
 
-  it("「5.3项目成本估算」（编号后直接跟中文）→ 节标题", () => {
-    expect(levels("5.3项目成本估算\n正文内容")).toEqual(["2:5.3项目成本估算"]);
+  it("带 # 标记行按标记层级识别", () => {
+    expect(levels("# 第一章\n## 1.1 节\n### 小节\n正文")).toEqual(["1:第一章", "2:1.1 节", "3:小节"]);
   });
-  it("「一、项目背景」（顿号后无空格）→ 子标题", () => {
-    expect(levels("一、项目背景\n正文内容")).toEqual(["3:一、项目背景"]);
+  it("纯文本编号行不推断为标题（编号→层级映射移除）", () => {
+    expect(levels("第一章 极限与连续\n5.3 项目成本估算\n一、项目背景\n（一）背景")).toEqual([]);
   });
-  it("「3.14倍是圆周率的近似值。」（句末标点）→ 正文，不识别", () => {
-    expect(levels("3.14倍是圆周率的近似值。\n下一句")).toEqual([]);
-  });
-  it("回归：「5.3 项目成本估算」（编号后带空格）仍识别", () => {
-    expect(levels("5.3 项目成本估算\n正文")).toEqual(["2:5.3 项目成本估算"]);
-  });
-  it("回归：「一、 项目背景」（顿号后带空格）仍识别", () => {
-    expect(levels("一、 项目背景\n正文")).toEqual(["3:一、 项目背景"]);
-  });
-  it("回归：「第5章 项目成本管理」→ 章", () => {
-    expect(levels("第5章 项目成本管理\n正文")).toEqual(["1:第5章 项目成本管理"]);
-  });
-  it("超长编号行（>40 字）→ 不识别（正文）", () => {
-    expect(levels("5.3 " + "长".repeat(40))).toEqual([]);
+  it("# 标记超 40 字行不识别", () => {
+    expect(levels("# " + "长".repeat(41))).toEqual([]);
   });
 });
 

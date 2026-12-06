@@ -1,4 +1,7 @@
-// 文档文本解析（前端）：读取 File，提取 markdown 文本与标题结构
+// 文档文本解析（前端）：读取 File，提取纯文本与作者显式标题标记
+// 本地不做章/节/小节层级推断（字号/编号启发式已移除，2026-12-06）——
+// 层级判定由 AI（recognize_outline）判读资料自身规则；本地只保留格式转换、
+// 阅读顺序与作者显式标记（md # / docx 标题样式 / pptx 标题占位符）透传
 import * as pdfjsLib from "pdfjs-dist";
 import mammoth from "mammoth/mammoth.browser";
 import JSZip from "jszip";
@@ -30,41 +33,17 @@ interface ParsedContent {
   headings: ParsedHeading[];
 }
 
-/** 判断标题层级：1=章，2=节，3=子标题。识别明确的章/节编号（第X章/第X节/X.X），以及三级编号（一、二、/（一）（二）） */
-function detectHeadingLevel(text: string): number {
-  // 章：第X章 / 第X部 / 第X编
-  if (/^第[一二三四五六七八九十百\d]+[章部编]/.test(text)) return 1;
-  // 节：第X节
-  if (/^第[一二三四五六七八九十百\d]+节/.test(text)) return 2;
-  // 节：X.X / X.X.X——编号后可带分隔符，也可直接跟中文/字母（「5.3项目成本估算」）；
-  // 守卫：长行或句末标点按正文（「3.14倍是近似值。」类小数句）。残留：无标点的短小数句可能误判（best-effort）
-  if (
-    /^\d+(\.\d+){1,2}(?:[\s、．.．]|(?=[\u4e00-\u9fa5A-Za-z]))/.test(text) &&
-    text.length <= 40 &&
-    !/[。；！？!?，,]$/.test(text)
-  ) return 2;
-  // 子标题：一、二、三、四、...（顿号后不强制空格：「一、项目背景」）
-  if (/^[一二三四五六七八九十]+[、.．．]\s*\S/.test(text)) return 3;
-  // 子标题：（一）（二）（三）...
-  if (/^（[一二三四五六七八九十]+）\s?/.test(text)) return 3;
-  return 0;
-}
-
-/** 从 markdown 中提取一级/二级/三级标题。支持编号模式识别（无 # 标记的纯文本标题）。 */
+/** 从 markdown 中提取显式 # 标题（作者/上游样式意图）；纯文本编号行不推断层级（规则归 AI 判读） */
 export function extractHeadingsFromMarkdown(markdown: string): ParsedHeading[] {
   const headings: ParsedHeading[] = [];
   for (const line of markdown.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     const m = trimmed.match(/^(#{1,3})\s+(.+?)\s*$/);
-    const markLevel = m ? m[1].length : 0;
-    const text = m ? m[2].trim() : trimmed;
+    if (!m) continue;
+    const text = m[2].trim();
     if (!text || text.length > 40) continue;
-    // 层级判断：编号模式优先，其次 markdown 标记
-    const level = detectHeadingLevel(text) || markLevel;
-    if (level > 0) {
-      headings.push({ level, text });
-    }
+    headings.push({ level: m[1].length, text });
   }
   return headings;
 }
@@ -84,16 +63,6 @@ async function parseTxt(arrayBuffer: ArrayBuffer): Promise<ParsedContent> {
     text = new TextDecoder("gbk").decode(arrayBuffer);
   }
   return { markdown: text, headings: extractHeadingsFromMarkdown(text) };
-}
-
-interface PdfLine {
-  text: string;
-  height: number;
-  pageIndex: number;
-  xCenter: number;
-  pageWidth: number;
-  /** 行内文本片段之间的最大 x 间隙（用于识别表格多列） */
-  maxGap: number;
 }
 
 export interface PdfRowPart {
@@ -141,8 +110,9 @@ export function pdfContentMargin(pageHeight: number): number {
 
 async function parsePdf(arrayBuffer: ArrayBuffer): Promise<ParsedContent> {
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-  // 聚合所有行：每行 = { 文本, 字号, 页码, 水平中心, 页面宽度 }
-  const lines: PdfLine[] = [];
+  // 按阅读顺序聚合纯文本行（y 坐标降序 = 视觉从上到下）；
+  // 不推断标题层级——字号/编号启发式已移除，层级由 AI（recognize_outline）判读
+  const lines: string[] = [];
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
@@ -152,12 +122,10 @@ async function parsePdf(arrayBuffer: ArrayBuffer): Promise<ParsedContent> {
       height?: number;
       width?: number;
     }>;
-    // 页面尺寸，用于过滤页眉页脚与判断居中
-    const viewport = page.getViewport({ scale: 1 });
-    const pageHeight = viewport.height;
-    const pageWidth = viewport.width;
+    // 页面高度，用于过滤页眉页脚
+    const pageHeight = page.getViewport({ scale: 1 }).height;
 
-    // 按 y 坐标聚合成行（y/3 桶化，O(items×桶内行数)）
+    // 按 y 坐标聚合成行（y/4 桶化，O(items×桶内行数)）
     const rows = aggregatePdfRows(
       items
         .filter((it) => it.str && it.str.trim())
@@ -177,75 +145,18 @@ async function parsePdf(arrayBuffer: ArrayBuffer): Promise<ParsedContent> {
       // 按 x 间隙补空格（词间距/表格多列），避免文字粘连
       let text = "";
       let prevRight: number | null = null;
-      let minX = Infinity;
       for (const p of row.parts) {
         if (prevRight !== null && p.x - prevRight > 5) {
           text += " ";
         }
         text += p.str;
         prevRight = p.x + p.width;
-        if (p.x < minX) minX = p.x;
       }
       const trimmed = text.trim();
-      if (!trimmed) continue;
-      const height = Math.max(...row.parts.map((p) => p.height));
-      const right = prevRight ?? minX;
-      const xCenter = (minX + right) / 2;
-      // 计算行内最大 x 间隙（表格多列时间隙大）
-      let maxGap = 0;
-      for (let j = 1; j < row.parts.length; j++) {
-        const gap = row.parts[j].x - (row.parts[j - 1].x + row.parts[j - 1].width);
-        if (gap > maxGap) maxGap = gap;
-      }
-      lines.push({ text: trimmed, height, pageIndex: i, xCenter, pageWidth, maxGap });
+      if (trimmed) lines.push(trimmed);
     }
   }
-
-  // 字号中位数作为正文字号基线，明显更大者判定为标题（启发式，best-effort）
-  const heights = lines.map((l) => l.height).sort((a, b) => a - b);
-  const median = heights.length ? heights[Math.floor(heights.length / 2)] : 12;
-
-  let markdown = "";
-  const headings: ParsedHeading[] = [];
-  for (const line of lines) {
-    const numLevel = detectHeadingLevel(line.text);
-    const sizeLevel = line.height > median * 1.35 ? 1 : line.height > median * 1.12 ? 2 : 0;
-    // 居中：行水平中心接近页面中心（容差 15%）
-    const centered = Math.abs(line.xCenter - line.pageWidth / 2) < line.pageWidth * 0.15;
-
-    let level = numLevel || sizeLevel;
-
-    // 封面过滤：第一页无编号、字号明显大 → 文档封面标题，不作为章
-    if (line.pageIndex === 1 && numLevel === 0 && sizeLevel === 1) {
-      level = 0;
-    }
-
-    // 居中特征兜底：无编号、字号=正文、居中且短行 → 节标题（通用：标题常居中，正文常左对齐）
-    // 仅识别纯中文文字标题，排除公式（=×÷β等）、序号（①②③）、选项（B.）、提示（：）、句子（。；）
-    if (level === 0 && centered && line.text.length < 25 && sizeLevel === 0 && line.maxGap < 15) {
-      const isFormulaOrList =
-        /^[①②③④⑤⑥⑦⑧⑨⑩\dA-Za-z（(]/.test(line.text) ||
-        /[=＝×÷β／\/:：]/.test(line.text) ||
-        /[。；]$/.test(line.text);
-      if (!isFormulaOrList) {
-        level = 2;
-      }
-    }
-
-    if (level === 1) {
-      markdown += `# ${line.text}\n\n`;
-      headings.push({ level: 1, text: line.text });
-    } else if (level === 2) {
-      markdown += `## ${line.text}\n\n`;
-      headings.push({ level: 2, text: line.text });
-    } else if (level === 3) {
-      markdown += `### ${line.text}\n\n`;
-      headings.push({ level: 3, text: line.text });
-    } else {
-      markdown += `${line.text}\n`;
-    }
-  }
-  return { markdown, headings };
+  return { markdown: lines.join("\n"), headings: [] };
 }
 
 async function parseDocx(arrayBuffer: ArrayBuffer): Promise<ParsedContent> {
