@@ -28,50 +28,37 @@ export interface OutlineSpan {
   end: number;
 }
 
-const norm = (s: string): string => s.replace(/\s+/g, "");
-
-/** 去掉 markdown 井号/加粗包裹，得到标题行纯文本 */
-function plainLine(line: string): string {
-  return line.trim().replace(/^#{1,6}\s+/, "").replace(/^\*\*(.+?)\*\*$/, "$1").trim();
-}
+/** 归一化：去空白与 markdown 井号/加粗标记（对齐时标题与文档两侧的等价写法） */
+const norm = (s: string): string => s.replace(/[\s#*]+/g, "");
 
 /**
- * 顺序对齐：每个标题从上一标题行之后向后查找（单调，防目录页误匹配）。
- * 两遍匹配：归一化精确 → 包含匹配（标题与文档行略有差异，短行 ≤ 2×标题长）。
+ * 顺序对齐：每个标题从上一标题之后向后查找（单调，防目录页误匹配）。
+ * 归一化全文子串匹配（空白/#/* 不占位）——PDF 行聚合产物（章标题粘连在正文行尾、
+ * 或跨两行）仍能整体定位；start 指向标题首字符（非行首）。
  */
 export function alignOutlineSpans(text: string, nodes: OutlineNode[]): { spans: OutlineSpan[]; unlocated: number[] } {
-  const lines = text.split("\n");
-  const lineStarts: number[] = [];
-  let off = 0;
-  for (const line of lines) {
-    lineStarts.push(off);
-    off += line.length + 1;
+  // 归一化全文 + 归一化下标→原文偏移映射
+  let normStr = "";
+  const normToOrig: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (/\s/.test(c) || c === "#" || c === "*") continue;
+    normStr += c;
+    normToOrig.push(i);
   }
   const spans: OutlineSpan[] = [];
   const unlocated: number[] = [];
-  let cursor = 0;
+  let cursor = 0; // 归一化空间游标（单调，不回溯）
   for (let seq = 0; seq < nodes.length; seq++) {
     const target = norm(nodes[seq].text);
-    let foundLine = -1;
-    if (target.length > 0) {
-      for (let i = cursor; i < lines.length; i++) {
-        if (norm(plainLine(lines[i])) === target) { foundLine = i; break; }
-      }
-      if (foundLine < 0 && target.length >= 4) {
-        for (let i = cursor; i < lines.length; i++) {
-          const p = norm(plainLine(lines[i]));
-          if (p.length < 4 || p.length > target.length * 2 + 6) continue;
-          if (p.includes(target) || target.includes(p)) { foundLine = i; break; }
-        }
-      }
-    }
-    if (foundLine < 0) {
+    const found = target.length > 0 ? normStr.indexOf(target, cursor) : -1;
+    if (found < 0) {
       spans.push({ seq, start: -1, end: -1 });
       unlocated.push(seq);
       continue;
     }
-    cursor = foundLine + 1;
-    spans.push({ seq, start: lineStarts[foundLine], end: -1 });
+    cursor = found + target.length;
+    spans.push({ seq, start: normToOrig[found], end: -1 });
   }
   // 回填 end：到下一个「已定位」标题起点（未定位节点不切段）
   let nextStart = text.length;

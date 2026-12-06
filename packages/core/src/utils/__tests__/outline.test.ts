@@ -58,6 +58,18 @@ describe("alignOutlineSpans", () => {
     expect(t3.slice(spans[2].start, spans[2].end)).toContain("丙内容");
     expect(spans[0].start).toBe(0);
   });
+  it("标题粘连在正文行尾也能定位（PDF 行聚合产物：# 章标题拼在上一行末尾）", () => {
+    const t4 = "正文甲\n正文乙。 # 第2章 导数 复习讲义\n后续正文丙";
+    const { spans, unlocated } = alignOutlineSpans(t4, [{ text: "第2章 导数 复习讲义", level: 1 }]);
+    expect(unlocated).toEqual([]);
+    expect(spans[0].start).toBe(t4.indexOf("第2章"));
+  });
+  it("标题被拆到两行也能定位（PDF 行切分产物：章标题跨行）", () => {
+    const t5 = "正文甲\n# 第2章 导数\n复习讲义\n后续正文丙";
+    const { spans, unlocated } = alignOutlineSpans(t5, [{ text: "第2章 导数\n复习讲义", level: 1 }]);
+    expect(unlocated).toEqual([]);
+    expect(spans[0].start).toBe(t5.indexOf("第2章"));
+  });
 });
 
 describe("buildOutlineTree", () => {
