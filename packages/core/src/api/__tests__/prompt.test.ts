@@ -37,4 +37,19 @@ describe("PROMPT_TASKS 任务集合", () => {
       expect(PROMPT_TASKS[key].desc).toMatch(/上下文|长文/);
     }
   });
+  it("recognize_outline：先判资料自身层级规则（目录页为准）+ 编号只是参考 + 错别字逐字", () => {
+    const tpl = PROMPT_TASKS.recognize_outline;
+    expect(tpl.system).toMatch(/先判断.*划分章、节、小节/);
+    expect(tpl.system).toMatch(/目录页.*为准/);
+    expect(tpl.system).toMatch(/编号只是参考/);
+    expect(tpl.system).toMatch(/不得补.*编号/);
+    expect(tpl.system).toMatch(/错别字/);
+    expect(tpl.system).toMatch(/逐字原文/);
+  });
+  it("merge_toc：新节点规范名纠正错别字，已有规范节点不改名", () => {
+    const tpl = PROMPT_TASKS.merge_toc;
+    expect(tpl.system).toMatch(/新节点.*错别字|错别字.*新节点/);
+    expect(tpl.system).toMatch(/已有规范节点.*不改名/);
+    expect(tpl.system).toMatch(/variants/);
+  });
 });
