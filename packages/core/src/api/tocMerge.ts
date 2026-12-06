@@ -239,7 +239,13 @@ export async function mergeCourseToc(
         const parsed = parseMergeResponse(res.content, nodes.length, part.nodes.length);
         // chapterId 侧信道：旧 id 继承，新 id 为 null
         const oldById = new Map(nodes.map((n) => [n.id, n.chapterId]));
-        nodes = parsed.nodes.map((n) => ({ ...n, chapterId: oldById.has(n.id) ? (oldById.get(n.id) ?? null) : null }));
+        // variants 代码侧合并：AI 输入树（treeText）不含 variants，AI 无法「保留」它看不到的东西
+        const oldVariantsById = new Map(nodes.map((n) => [n.id, n.variants]));
+        nodes = parsed.nodes.map((n) => ({
+          ...n,
+          chapterId: oldById.has(n.id) ? (oldById.get(n.id) ?? null) : null,
+          variants: oldVariantsById.has(n.id) ? [...new Set([...oldVariantsById.get(n.id)!, ...n.variants])] : n.variants,
+        }));
         for (const mp of parsed.mapping) {
           mappings.push({ materialId: mat.id, materialSeq: part.start + mp.seq, nodeId: mp.node });
         }

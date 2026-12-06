@@ -70,6 +70,23 @@ describe("alignOutlineSpans", () => {
     expect(unlocated).toEqual([]);
     expect(spans[0].start).toBe(t5.indexOf("第2章"));
   });
+  it("短标题不命中正文句内子串（需行首/空白/# 边界，防「参见引言」类假命中）", () => {
+    const t6 = "参见引言部分的内容\n正文若干\n引言\n正文甲";
+    const { spans, unlocated } = alignOutlineSpans(t6, [{ text: "引言", level: 1 }]);
+    expect(unlocated).toEqual([]);
+    expect(spans[0].start).toBe(t6.indexOf("\n引言\n") + 1);
+  });
+  it("短句首出现的短标题（边界合法但非标题行）不取首现，取后续行首/边界处", () => {
+    const t7 = "本章学习目标如下\n正文\n一、本章学习目标\n正文甲";
+    const { spans, unlocated } = alignOutlineSpans(t7, [{ text: "本章学习目标", level: 2 }]);
+    expect(unlocated).toEqual([]);
+    expect(spans[0].start).toBe(t7.indexOf("一、本章学习目标") + 2);
+  });
+  it("粘连在句号后的短标题（# 边界）仍可定位", () => {
+    const t8 = "正文乙。 # 引言\n后续";
+    const { unlocated } = alignOutlineSpans(t8, [{ text: "引言", level: 1 }]);
+    expect(unlocated).toEqual([]);
+  });
 });
 
 describe("buildOutlineTree", () => {

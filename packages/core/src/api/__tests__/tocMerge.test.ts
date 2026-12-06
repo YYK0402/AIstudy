@@ -321,4 +321,64 @@ describe("mergeCourseToc 多片大纲（>150 节点拆片）", () => {
     const seqs = res.mappings.map((m) => m.materialSeq).sort((a, b) => a - b);
     expect(seqs).toEqual(Array.from({ length: outline.length }, (_, i) => i));
   });
+  it("跨片/跨调用保留既有 variants（AI 输入树不含 variants，代码侧合并）", async () => {
+    // 2 章 ×（1 章题 + 80 节）= 162 节点 → 拆 2 片
+    const outline: Array<{ text: string; level: number }> = [];
+    for (let c = 0; c < 2; c++) {
+      outline.push({ text: `第${c + 1}章`, level: 1 });
+      for (let s = 0; s < 80; s++) outline.push({ text: `${c + 1}.${s} 节`, level: 2 });
+    }
+    const dataRef: { data: AppData } = {
+      data: {
+        ...createEmptyData(),
+        courses: [
+          { id: 1, siyuanDocId: null, name: "C", description: "", target: "", totalCycle: "", status: "active", createTime: "t", modelId: null },
+        ],
+        materials: [{ ...matBase(10, "教材A"), outline: JSON.stringify(outline), outlineStatus: "done" }],
+        providers: [
+          { id: 1, name: "P", baseUrl: "http://x", apiKey: "k", timeout: 30000, enabled: true, createTime: "t" },
+        ],
+        models: [
+          { id: 1, providerId: 1, modelId: "m1", displayName: "M", maxContext: null },
+        ],
+        taskModels: [
+          { taskKey: "merge_toc", modelId: 1, isGlobalDefault: false },
+        ],
+      },
+    };
+    let call = 0;
+    setBridge({
+      getData: async () => dataRef.data,
+      saveData: async (d: AppData) => {
+        dataRef.data = d;
+        return { code: 0 };
+      },
+      callAi: async (arg: { messages: Array<{ role: string; content: string }> }) => {
+        call++;
+        const user = arg.messages.find((m) => m.role === "user")!.content;
+        const inputCount = user.split("\n").filter((l) => /^L\d+ /.test(l)).length;
+        const outlineLines = user.split("\n").filter((l) => /^\[\d+\] L\d+ /.test(l));
+        const nodes: Array<{ id: number; parent: number | null; name: string; variants: string[] }> = Array.from(
+          { length: inputCount },
+          (_, i) => ({ id: i, parent: null, name: `已有${i}`, variants: [] }),
+        );
+        // 片 1：node 0 带一个 variants 写法；片 2 起 AI 回显的既有节点不再带 variants（输入树里没有）
+        const mappings = outlineLines.map((ln, i) => {
+          const seq = Number(ln.match(/^\[(\d+)\]/)![1]);
+          nodes.push({ id: inputCount + i, parent: null, name: ln.replace(/^\[\d+\] L\d+ /, ""), variants: [] });
+          return { seq, node: inputCount + i };
+        });
+        if (call === 1) {
+          nodes[0] = { id: 0, parent: null, name: "第1章", variants: ["第一章 极限与连续"] };
+          mappings[0] = { seq: 0, node: 0 };
+        }
+        return { content: JSON.stringify({ nodes, mappings }), tokenIn: 0, tokenOut: 0 };
+      },
+    } as unknown as StudyBridge);
+    const res = await mergeCourseToc(1);
+    expect(res.failed).toEqual([]);
+    expect(call).toBe(2);
+    // 片 1 积累的 variants 在片 2 整体替换后仍保留
+    expect(res.nodes[0].variants).toContain("第一章 极限与连续");
+  });
 });

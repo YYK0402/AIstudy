@@ -31,6 +31,10 @@ export interface OutlineSpan {
 /** 归一化：去空白与 markdown 井号/加粗标记（对齐时标题与文档两侧的等价写法） */
 const norm = (s: string): string => s.replace(/[\s#*]+/g, "");
 
+// 短标题（归一化后）要求匹配位置之后紧跟边界（行尾/空白/#/*），
+// 防正文句内子串假命中（「参见引言」类）；长标题误中概率可忽略，免检查
+const SHORT_TITLE_LEN = 8;
+
 /**
  * 顺序对齐：每个标题从上一标题之后向后查找（单调，防目录页误匹配）。
  * 归一化全文子串匹配（空白/#/* 不占位）——PDF 行聚合产物（章标题粘连在正文行尾、
@@ -51,7 +55,20 @@ export function alignOutlineSpans(text: string, nodes: OutlineNode[]): { spans: 
   let cursor = 0; // 归一化空间游标（单调，不回溯）
   for (let seq = 0; seq < nodes.length; seq++) {
     const target = norm(nodes[seq].text);
-    const found = target.length > 0 ? normStr.indexOf(target, cursor) : -1;
+    let found = -1;
+    if (target.length > 0) {
+      if (target.length >= SHORT_TITLE_LEN) {
+        found = normStr.indexOf(target, cursor);
+      } else {
+        // 短标题：逐候选检查后随边界（匹配后原文下一字符须为行尾/空白/#/*）
+        let pos = normStr.indexOf(target, cursor);
+        while (pos >= 0) {
+          const after = normToOrig[pos + target.length - 1] + 1;
+          if (after >= text.length || /[\s#*]/.test(text[after])) { found = pos; break; }
+          pos = normStr.indexOf(target, pos + 1);
+        }
+      }
+    }
     if (found < 0) {
       spans.push({ seq, start: -1, end: -1 });
       unlocated.push(seq);
