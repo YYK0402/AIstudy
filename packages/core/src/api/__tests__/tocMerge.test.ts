@@ -257,3 +257,68 @@ describe("mergeCourseToc 体积护栏（M5）", () => {
     expect(res.failed[0].reason).toMatch(/章节树过大/);
   });
 });
+
+describe("mergeCourseToc 多片大纲（>150 节点拆片）", () => {
+  it("片内大纲序号从 0 起（局部），AI 回显后映射回全局 materialSeq", async () => {
+    // 3 章 ×（1 章题 + 61 节）= 186 节点 → 拆 2 片（第 2 片 start>0）
+    const outline: Array<{ text: string; level: number }> = [];
+    for (let c = 0; c < 3; c++) {
+      outline.push({ text: `第${c + 1}章`, level: 1 });
+      for (let s = 0; s < 61; s++) outline.push({ text: `${c + 1}.${s} 节`, level: 2 });
+    }
+    const dataRef: { data: AppData } = {
+      data: {
+        ...createEmptyData(),
+        courses: [
+          { id: 1, siyuanDocId: null, name: "C", description: "", target: "", totalCycle: "", status: "active", createTime: "t", modelId: null },
+        ],
+        materials: [{ ...matBase(10, "教材A"), outline: JSON.stringify(outline), outlineStatus: "done" }],
+        providers: [
+          { id: 1, name: "P", baseUrl: "http://x", apiKey: "k", timeout: 30000, enabled: true, createTime: "t" },
+        ],
+        models: [
+          { id: 1, providerId: 1, modelId: "m1", displayName: "M", maxContext: null },
+        ],
+        taskModels: [
+          { taskKey: "merge_toc", modelId: 1, isGlobalDefault: false },
+        ],
+      },
+    };
+    const userPrompts: string[] = [];
+    setBridge({
+      getData: async () => dataRef.data,
+      saveData: async (d: AppData) => {
+        dataRef.data = d;
+        return { code: 0 };
+      },
+      // 假 AI：回显大纲行——每行 [序号] 原样回填 mappings.seq，每个大纲节点建一个新规范节点
+      callAi: async (arg: { messages: Array<{ role: string; content: string }> }) => {
+        const user = arg.messages.find((m) => m.role === "user")!.content;
+        userPrompts.push(user);
+        const treeLines = user.split("\n").filter((l) => /^L\d+ /.test(l));
+        const inputCount = treeLines.length;
+        const outlineLines = user.split("\n").filter((l) => /^\[\d+\] L\d+ /.test(l));
+        const nodes: Array<{ id: number; parent: number | null; name: string; variants: string[] }> = Array.from(
+          { length: inputCount },
+          (_, i) => ({ id: i, parent: null, name: `已有${i}`, variants: [] }),
+        );
+        const mappings = outlineLines.map((ln, i) => {
+          const seq = Number(ln.match(/^\[(\d+)\]/)![1]);
+          nodes.push({ id: inputCount + i, parent: null, name: ln.replace(/^\[\d+\] L\d+ /, ""), variants: [] });
+          return { seq, node: inputCount + i };
+        });
+        return { content: JSON.stringify({ nodes, mappings }), tokenIn: 0, tokenOut: 0 };
+      },
+    } as unknown as StudyBridge);
+    const res = await mergeCourseToc(1);
+    expect(res.failed).toEqual([]);
+    expect(res.processed).toEqual([10]);
+    // 第 2 次调用（片 2）的大纲行序号必须从 0 起
+    expect(userPrompts).toHaveLength(2);
+    const seg2 = userPrompts[1].split("\n").filter((l) => /^\[\d+\] L\d+ /.test(l));
+    expect(seg2[0]).toMatch(/^\[0\] L1 /);
+    // materialSeq 完整覆盖全部大纲节点（局部 seq 被正确换算为全局）
+    const seqs = res.mappings.map((m) => m.materialSeq).sort((a, b) => a - b);
+    expect(seqs).toEqual(Array.from({ length: outline.length }, (_, i) => i));
+  });
+});

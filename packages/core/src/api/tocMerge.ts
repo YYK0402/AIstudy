@@ -218,7 +218,9 @@ export async function mergeCourseToc(
         const treeText = nodes.length
           ? nodes.map((n) => `L${levelOf(nodes, n.id)} ${n.name}`).join("\n")
           : "（空，课程还没有章节树）";
-        const outlineText = part.nodes.map((h, j) => `[${part.start + j}] L${h.level} ${h.text}`).join("\n");
+        // 片内局部序号（0 起）：与 prompt 的「序号 0 起」约定及 parseMergeResponse 校验一致；
+        // 全局换算在 mappings 落库时做（materialSeq = part.start + seq）
+        const outlineText = part.nodes.map((h, j) => `[${j}] L${h.level} ${h.text}`).join("\n");
         if (treeText.length + outlineText.length > MAX_MERGE_PROMPT_CHARS) {
           throw new Error(
             `章节树过大（${nodes.length} 节点），超出目录合并单次处理上限。请拆分课程章节（或删去冗余章节）后重新识别`,
