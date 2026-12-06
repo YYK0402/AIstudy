@@ -74,13 +74,19 @@ const contentHtml = computed(() =>
 
 const headings = computed<ParsedHeading[]>(() => {
   if (!props.material) return [];
-  try {
-    const parsed = JSON.parse(props.material.headings);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((h): h is ParsedHeading => Boolean(h) && typeof h.text === "string");
+  // 优先 AI 识别的 outline（本地层级推断移除后 PDF 的 headings 恒空）；存量资料无 outline 时回退
+  for (const raw of [props.material.outline, props.material.headings]) {
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.filter(
+          (h): h is ParsedHeading => Boolean(h) && typeof h.text === "string" && typeof h.level === "number",
+        );
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
   return [];
 });
